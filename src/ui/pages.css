@@ -1152,6 +1152,83 @@ dialog header button {
     font-size: 1.63rem;
   }
 }
+
+/* Consistent command-deck treatment across campaign, preparation and report pages. */
+.screen {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.pageHead {
+  min-height: 64px;
+  background: linear-gradient(105deg, #0a1b2ff5, #102c46e8 48%, #0a1729f5), #0a1b2f;
+  box-shadow:
+    0 8px 22px #020b1970,
+    inset 0 1px #c6f4ff18;
+}
+.pageHead > button {
+  clip-path: var(--cut);
+  background: linear-gradient(135deg, #274b69, #10243a);
+  border: 1px solid #8bdfff5c;
+}
+.pageBody {
+  padding-bottom: max(2.4rem, env(safe-area-inset-bottom) + 1.2rem);
+}
+.panel {
+  background: linear-gradient(120deg, #204361ee, #10253bdd 55%, #0c1d31ed), #132b44;
+  box-shadow:
+    inset 0 1px #e2faff17,
+    0 8px 22px #020b1b36;
+}
+.worldBanner,
+.preparation .panel,
+.report {
+  border-color: #7fcbea68;
+}
+.worldBanner {
+  box-shadow:
+    inset 0 1px #dcfaff2d,
+    0 10px 24px #020b1b42;
+}
+.mapNode,
+.gearRow,
+.operatorRow button {
+  box-shadow:
+    inset 0 1px #e3fbff1b,
+    0 5px 12px #020b1b2e;
+}
+.prepInfo > .panel:first-child {
+  border-left: 3px solid #5edfff;
+}
+.prepInfo > .panel:nth-child(2) {
+  border-left: 3px solid #ffc94e;
+}
+.report {
+  background:
+    radial-gradient(ellipse at 50% 0, #28607c66, transparent 48%),
+    linear-gradient(130deg, #183c59f2, #0b1b30f2 62%, #152b43f2);
+  box-shadow:
+    inset 0 1px #e6fbff35,
+    0 14px 34px #020a1870;
+}
+@media (max-width: 680px) {
+  .screen {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  .pageHead {
+    min-height: 58px;
+  }
+  .pageBody {
+    padding-top: 12px;
+    padding-bottom: max(1.8rem, env(safe-area-inset-bottom) + 1rem);
+  }
+  .worldBanner {
+    padding: 1em 0.86em;
+  }
+  .report {
+    padding: 1.15em 0.8em;
+  }
+}
 .standCrop {
   position: absolute;
   inset: 0;

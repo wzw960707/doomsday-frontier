@@ -571,12 +571,16 @@ export function renderer(canvas: HTMLCanvasElement, a: Arena, low: boolean) {
     if (a.danger) {
       const left = a.danger.x - 87,
         right = a.danger.x + 87,
-        pulse = 0.46 + Math.sin(t * 10) * 0.14
+        remaining = Math.max(0, a.danger.y - a.t),
+        pulse = 0.35 + Math.sin(t * 10) * 0.12,
+        centerY = 676,
+        radiusX = 84 + Math.sin(t * 7) * 4,
+        radiusY = 28 + Math.sin(t * 7) * 2
       c.save()
       c.globalAlpha = pulse
       const dangerGradient = c.createLinearGradient(left, 0, right, 0)
       dangerGradient.addColorStop(0, '#ff463b00')
-      dangerGradient.addColorStop(0.5, '#ff463b88')
+      dangerGradient.addColorStop(0.5, '#ff463b44')
       dangerGradient.addColorStop(1, '#ff463b00')
       c.fillStyle = dangerGradient
       c.beginPath()
@@ -586,14 +590,41 @@ export function renderer(canvas: HTMLCanvasElement, a: Arena, low: boolean) {
       c.bezierCurveTo(right + 18, 420, left + 18, 180, right, 0)
       c.closePath()
       c.fill()
-      for (let y = -24; y < 800; y += 24)
-        stroke(c, '#ffb05b99', 1.5, left, y + ((t * 48) % 24), right, y + 10 + ((t * 48) % 24))
+      // Holographic lane scan and a projected impact reticle replace the old flat ring.
+      c.globalAlpha = 0.55 + Math.sin(t * 8) * 0.16
+      for (let y = -24; y < 800; y += 30)
+        stroke(c, '#ffb05b7a', 1, left, y + ((t * 60) % 30), right, y + 11 + ((t * 60) % 30))
+      c.globalAlpha = 0.92
+      c.globalCompositeOperation = 'lighter'
+      c.beginPath()
+      c.ellipse(a.danger.x, centerY, radiusX, radiusY, 0, 0, Math.PI * 2)
+      c.strokeStyle = '#ff785fbd'
+      c.lineWidth = 2
+      c.stroke()
+      c.beginPath()
+      c.ellipse(a.danger.x, centerY, radiusX * 0.76, radiusY * 0.62, 0, 0, Math.PI * 2)
+      c.strokeStyle = '#ffbe80a1'
+      c.lineWidth = 1
+      c.stroke()
+      c.beginPath()
+      c.arc(
+        a.danger.x,
+        centerY,
+        radiusX + 8,
+        -Math.PI / 2,
+        -Math.PI / 2 + Math.PI * 2 * Math.min(1, remaining / 1.65),
+      )
+      c.strokeStyle = '#ffe2a4'
+      c.lineWidth = 4
+      c.stroke()
+      stroke(c, '#ffcf9cbb', 1.3, a.danger.x - radiusX - 17, centerY, a.danger.x + radiusX + 17, centerY)
+      stroke(c, '#ffcf9cbb', 1.3, a.danger.x, centerY - radiusY - 17, a.danger.x, centerY + radiusY + 17)
       c.globalAlpha = 0.8
-      shockwave(c, a.danger.x, 670, 48 + Math.sin(t * 7) * 5, '#ff7154', 0.7)
-      c.font = '900 14px Rajdhani,sans-serif'
+      shockwave(c, a.danger.x, centerY, 48 + Math.sin(t * 7) * 5, '#ff7154', 0.7)
+      c.font = '900 13px Rajdhani,sans-serif'
       c.textAlign = 'center'
       c.fillStyle = '#ffe9ca'
-      c.fillText('IMPACT ZONE', a.danger.x, 640)
+      c.fillText('IMPACT ZONE  ·  ' + remaining.toFixed(1) + 's', a.danger.x, centerY + 4)
       c.restore()
     }
     a.zones.forEach((z) => zone(c, z, t))

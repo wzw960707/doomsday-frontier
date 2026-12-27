@@ -209,17 +209,25 @@ export function Fight({
       </div>
       <div className="arenaWrap">
         <div className="battleStat">
-          <button className="square" aria-label="暂停" onClick={() => stop(true)}>
+          <button className="square telemetryPause" aria-label="暂停" onClick={() => stop(true)}>
             <Pause />
           </button>
-          <span>
-            第 {a.wave} / {Number.isFinite(a.m.waves) ? a.m.waves : '∞'} 波
-          </span>
-          <span>
-            <Timer />
-            {clock(Math.floor(a.t))}
-          </span>
-          <b>击杀 {a.kills}</b>
+          <div className="battleTelemetry">
+            <span className="waveReadout">
+              <em>WAVE</em>
+              <b>
+                第 {a.wave} / {Number.isFinite(a.m.waves) ? a.m.waves : '∞'} 波
+              </b>
+            </span>
+            <span className="timeReadout">
+              <Timer />
+              <b>{clock(Math.floor(a.t))}</b>
+            </span>
+            <span className="killReadout">
+              <em>击杀</em>
+              <b>{a.kills}</b>
+            </span>
+          </div>
           <button
             className="speed"
             onClick={() => {
@@ -230,12 +238,21 @@ export function Fight({
               })
             }}
           >
-            {speed}×
+            <em>{speed}×</em>
+            <small>速率</small>
           </button>
         </div>
-        <div className="xp">
-          <strong>Lv.{a.level}</strong>
-          <Bar value={a.xp} max={B.draftXp(a.level)} />
+        <div className="xp telemetryXp">
+          <strong>
+            <em>LV</em> {a.level}
+          </strong>
+          <span className="xpTrack">
+            <Bar value={a.xp} max={B.draftXp(a.level)} />
+            <i className="xpGlow" />
+          </span>
+          <small>
+            {Math.floor(a.xp)}/{B.draftXp(a.level)} XP
+          </small>
         </div>
         <div className="arena">
           <canvas
@@ -249,37 +266,87 @@ export function Fight({
             }}
           />
           {boss && (
-            <div className="bossBar">
-              <strong>
-                {bosses[boss.id - 20].name} · {bosses[boss.id - 20].stages[boss.phase - 1]}
-              </strong>
-              <Bar value={boss.hp} max={boss.max} />
+            <div className="bossBar" role="status" aria-label="首领战术血条">
+              <div className="bossBarTop">
+                <span className="bossBadge" aria-hidden="true">
+                  ☠
+                </span>
+                <span className="bossIdentity">
+                  <strong>{bosses[boss.id - 20].name}</strong>
+                  <small>{bosses[boss.id - 20].stages[boss.phase - 1]}</small>
+                </span>
+                <span className="bossReadout">
+                  <b>{Math.max(0, Math.ceil((boss.hp / boss.max) * 100))}%</b>
+                  <em>PHASE {boss.phase}/3</em>
+                </span>
+              </div>
+              <div className="bossMeter">
+                <i style={{ width: Math.max(0, Math.min(100, (boss.hp / boss.max) * 100)) + '%' }} />
+                <span className="bossSegments" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+              </div>
             </div>
           )}
-          {a.noticeTime > 0 && <div className="broadcast">{a.notice}</div>}
+          {a.noticeTime > 0 && (
+            <div className={'broadcast ' + (a.notice.startsWith('警告') ? 'warning' : '')} role="alert">
+              <span className="broadcastMarker">◆</span>
+              {a.notice}
+            </div>
+          )}
           <div className="objective">
-            {a.danger
-              ? '移出红区 · ' + Math.max(0, a.danger.y - a.t).toFixed(1) + 's'
-              : rule === 11
-                ? '能源 ' + a.relics + '/6'
-                : rule === 1 || rule === 2
-                  ? '保护目标 ' + a.core + '%'
-                  : a.jam > 0
-                    ? '信号干扰'
-                    : a.shield > 0
-                      ? '护盾 ' + Math.ceil(a.shield)
-                      : ''}
+            {rule === 11
+              ? '能源 ' + a.relics + '/6'
+              : rule === 1 || rule === 2
+                ? '保护目标 ' + a.core + '%'
+                : a.jam > 0
+                  ? '信号干扰'
+                  : a.shield > 0
+                    ? '护盾 ' + Math.ceil(a.shield)
+                    : ''}
           </div>
         </div>
         <div className="life">
-          <Shield />
-          <Bar value={a.hp} max={a.max} />
-          <strong>
-            {Math.ceil(a.hp)} / {a.max}
+          <span className="lifeLabel">
+            <Shield />
+            <em>防线</em>
+          </span>
+          <span className="armorMeter">
+            <i
+              className="healthFill"
+              style={{ width: Math.max(0, Math.min(100, (a.hp / a.max) * 100)) + '%' }}
+            />
+            <i
+              className="shieldFill"
+              style={{
+                left: Math.max(0, Math.min(100, (a.hp / a.max) * 100)) + '%',
+                width: Math.max(0, Math.min(100 - (a.hp / a.max) * 100, (a.shield / a.max) * 100)) + '%',
+              }}
+            />
+            <span className="armorTicks" aria-hidden="true">
+              {Array.from({ length: 8 }, (_, i) => (
+                <i key={i} />
+              ))}
+            </span>
+          </span>
+          <strong className="armorReadout">
+            {Math.ceil(a.hp)} <small>+</small> {Math.ceil(a.shield)}
           </strong>
         </div>
         <div className="battleButtons">
-          <button disabled={a.device > 0 || a.b.device < 0} onClick={() => fire('device')}>
+          <button
+            className="actionButton deviceAction"
+            disabled={a.device > 0 || a.b.device < 0}
+            onClick={() => fire('device')}
+            style={
+              {
+                '--cooldown': Math.max(0, Math.min(100, (a.device / 26) * 100)) + '%',
+              } as React.CSSProperties
+            }
+          >
+            <span className="actionCorner">Q</span>
             {a.b.device >= 0 && (
               <GearArt
                 id={a.b.device * 6 + 5}
@@ -289,14 +356,24 @@ export function Fight({
             {a.device > 0 ? Math.ceil(a.device) + 's' : '装置'}
           </button>
           <button
-            className="ultimate"
+            className="actionButton ultimate"
             disabled={a.active > 0 || a.jam > 0}
             onClick={() => fire('active')}
           >
-            <img className="actionPortrait" src={portrait(a.b.hero, true)} alt="" />
-            {a.jam > 0 ? '干扰中' : a.active > 0 ? Math.ceil(a.active) + 's' : hero.active}
+            <span className="ultimateFrame">
+              <img className="actionPortrait" src={portrait(a.b.hero, true)} alt="" />
+              <span className="chargeSweep" />
+            </span>
+            <span className="ultimateLabel">
+              <em>专属技能</em>
+              <strong>
+                {a.jam > 0 ? '干扰中' : a.active > 0 ? Math.ceil(a.active) + 's' : hero.active}
+              </strong>
+            </span>
+            <span className="actionCorner">SPACE</span>
           </button>
-          <button disabled={!a.med} onClick={() => fire('med')}>
+          <button className="actionButton medAction" disabled={!a.med} onClick={() => fire('med')}>
+            <span className="actionCorner">E</span>
             <Art kind="med" />
             急救 ×{a.med}
           </button>

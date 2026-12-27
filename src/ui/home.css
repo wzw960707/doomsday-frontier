@@ -822,3 +822,69 @@
     font-size: 14px;
   }
 }
+
+/* Home shell polish and safe-area guardrails. */
+.home:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(115deg, transparent 0 42%, #b7eaff08 42.2% 42.35%, transparent 42.5%),
+    linear-gradient(295deg, transparent 0 65%, #b7eaff07 65.2% 65.35%, transparent 65.5%);
+  mix-blend-mode: screen;
+}
+.hud,
+.quick,
+.season,
+.heroTag,
+.mission {
+  isolation: isolate;
+}
+.hud:before {
+  content: '';
+  position: absolute;
+  inset: -8px -12px auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #a7eaff66 20%, #a7eaff22 80%, transparent);
+  pointer-events: none;
+}
+.quick button,
+.season,
+.heroTag,
+.missionInfo,
+.deploy {
+  box-shadow:
+    0 8px 18px #020b1a5c,
+    inset 0 1px #e5fbff2a;
+}
+.season,
+.heroTag,
+.missionInfo {
+  border-color: #92dfff66;
+}
+.deploy {
+  border: 1px solid #ffe08d;
+  box-shadow:
+    0 8px 20px #020b1a73,
+    inset 0 1px #fff9c5,
+    inset 0 -4px #9d5e12;
+}
+.dock {
+  padding-bottom: max(env(safe-area-inset-bottom), 8px);
+}
+@media (max-width: 580px) and (orientation: portrait) {
+  .hud {
+    top: max(10px, env(safe-area-inset-top));
+  }
+  .dock {
+    height: calc(var(--dock) + max(env(safe-area-inset-bottom), 8px));
+  }
+  .mission {
+    bottom: calc(var(--dock) + max(4.5%, env(safe-area-inset-bottom) + 2%));
+  }
+  .heroTag {
+    bottom: calc(var(--dock) + max(5%, env(safe-area-inset-bottom) + 2%));
+  }
+}

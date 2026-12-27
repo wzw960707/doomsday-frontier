@@ -1,4 +1,4 @@
-import { Arena, clamp, dist, engageable, type Point, type Zone, type Enemy } from './model'
+import { Arena, clamp, dist, engageable, floorY, type Point, type Zone, type Enemy } from './model'
 import { hit, blast, bolt, chain } from './damage'
 import { skills, colors } from '../content/skills'
 import { balance as B } from '../content/balance'
@@ -25,7 +25,7 @@ function pull(a: Arena, p: Point, e: Point & { id: number }, strength: number) {
   const L = dist(e, p) || 1
   const d = Math.min(L, strength * (a.b.hero === 7 ? 1.6 : 1) * ('hp' in e && e.id >= 20 ? 0.15 : 1))
   e.x = clamp(e.x + ((p.x - e.x) * d) / L)
-  e.y = clamp(e.y + ((p.y - e.y) * d) / L, B.engageY, B.wall)
+  e.y = floorY(e, e.y + ((p.y - e.y) * d) / L)
 }
 export function cast(a: Arena, id: number) {
   const s = skills[id],
@@ -94,7 +94,7 @@ export function cast(a: Arena, id: number) {
       break
     case 7:
       for (const e of area()) {
-        e.y = Math.max(B.engageY, e.y - 85)
+        e.y = floorY(e, e.y - 85)
         if (evo) e.ice = 2
         hit(a, e, p, 1)
       }
@@ -144,7 +144,7 @@ export function cast(a: Arena, id: number) {
     case 25:
       for (const e of area()) {
         a.show('ring', e, color, 50)
-        e.y = Math.max(B.engageY, e.y - (e.id >= 20 ? 50 : 245))
+        e.y = floorY(e, e.y - (e.id >= 20 ? 50 : 245))
         e.corrode = 5
         hit(a, e, p, 4)
       }
@@ -162,7 +162,7 @@ export function cast(a: Arena, id: number) {
       for (const e of a.mobs.filter(engageable)) {
         a.show('boom', e, color, 40)
         hit(a, e, e.hp / e.max < (a.branch[id] === 1 ? 0.5 : 0.4) && e.id < 20 ? 1000 : p, 4)
-        if (evo) e.y = Math.max(B.engageY, e.y - 120)
+        if (evo) e.y = floorY(e, e.y - 120)
       }
       break
     case 31:
@@ -418,7 +418,7 @@ export function action(a: Arena, key: 'active' | 'med' | 'device') {
     case 5:
       a.shield += 120
       for (const e of a.mobs.filter(engageable)) {
-        e.y = Math.max(B.engageY, e.y - 220)
+        e.y = floorY(e, e.y - 220)
         hit(a, e, 3)
       }
       break
@@ -430,7 +430,7 @@ export function action(a: Arena, key: 'active' | 'med' | 'device') {
       break
     case 7:
       for (const e of a.mobs.filter(engageable)) {
-        e.y = B.engageY
+        e.y = floorY(e, B.engageY)
         hit(a, e, 3, 4)
       }
       break

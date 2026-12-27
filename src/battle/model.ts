@@ -43,6 +43,10 @@ export const basic: Build = {
 export type Point = { x: number; y: number }
 export const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y)
 export const clamp = (v: number, a = 24, b = 576) => Math.min(b, Math.max(a, v))
+/** Boss silhouettes are deliberately held below the tactical header safe zone. */
+export const bossY = 176
+export const floorY = (e: Pick<Enemy, 'id'>, y: number) =>
+  Math.max(e.id >= 20 ? bossY : B.engageY, Math.min(B.wall, y))
 /** The first 48 px are the arrival lane above the readable combat space. */
 export const engageable = (e: Pick<Enemy, 'hp' | 'y'>) => e.hp > 0 && e.y >= B.engageY
 export type Enemy = Point & {
@@ -219,7 +223,7 @@ export class Arena {
       id,
       uid: ++this.seq,
       x: clamp(x),
-      y,
+      y: id >= 20 ? Math.max(bossY, y) : y,
       hp: max,
       max,
       speed: u.speed * (mini ? 1.5 : 1) * (1 + Math.min(0.8, this.m.rank * 0.003)),

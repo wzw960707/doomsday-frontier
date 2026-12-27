@@ -2,6 +2,11 @@ import { type Enemy, Arena, clamp, dist } from './model'
 import { balance as B } from '../content/balance'
 import { units, bosses } from '../content/units'
 import { hit, blast } from './damage'
+function bossInstruction(id: number, phase: number) {
+  if (id === 0 && phase === 3) return '警告：避开右侧红色坍缩区'
+  if (phase === 2) return '战术：首领护甲变化 · 集中火力'
+  return '战术：首领召唤增援 · 保持机动'
+}
 function boss(a: Arena, e: Enemy) {
   const id = e.id - 20,
     def = bosses[id]
@@ -11,7 +16,7 @@ function boss(a: Arena, e: Enemy) {
     e.guardUntil = e.age + 1.45
     e.brain = 0
     e.ward = 1.2
-    a.banner(def.name + ' · ' + def.stages[p - 1])
+    a.banner(bossInstruction(id, p))
   }
   const rage = e.age > 38 || p === 3
   if (e.brain > 0) return
@@ -20,6 +25,7 @@ function boss(a: Arena, e: Enemy) {
   const strike = (power: number) => {
     if (p === 3 && !a.danger) {
       a.danger = { x: a.player.x, y: a.t + 1.65, damage: power * 1.8 * B.hit(a.m.rank, a.wave) }
+      a.banner(id === 0 ? '警告：避开右侧红色坍缩区' : '警告：避开红色冲击区')
       return
     }
     a.show('beam', e, def.color, 20, a.player)

@@ -1,7 +1,6 @@
-import { Arena, clamp, engageable } from './model'
+import { Arena, bossY, clamp, engageable } from './model'
 import { balance as B } from '../content/balance'
 import { worlds } from '../content/world'
-import { bosses } from '../content/units'
 import { hit, chain, deaths } from './damage'
 import { abilities, line } from './abilities'
 import { ai } from './ai'
@@ -18,8 +17,8 @@ function wave(a: Arena) {
     (m.mode === 'endless' && a.wave % 5 === 0)
   if (boss) {
     const id = m.mode === 'endless' ? (a.wave / 5 - 1) % 8 : a.lastWave ? m.boss : (m.boss + 2) % 8
-    a.spawn(id + 20, 300, 80)
-    a.banner('首领来袭 · ' + bosses[id].name)
+    a.spawn(id + 20, 300, bossY)
+    a.banner('警戒：首领进入战场 · 保持机动')
     a.sound(9)
   } else if (a.wave % (m.rule === 7 ? 2 : 3) === 0 || (m.rule === 3 && a.wave % 2 === 1) || a.lastWave) {
     a.spawn(m.elite, 165 + 270 * a.rand())
@@ -94,7 +93,7 @@ function climate(a: Arena) {
       if ([2, 11, 15].includes(e.id)) e.hp = Math.min(e.max, e.hp * 1.3)
     })
   if (w === 5) a.tox = 4
-  if (w === 6) a.mobs.forEach((e) => (e.y = clamp(640 - e.y, B.engageY, 640)))
+  if (w === 6) a.mobs.forEach((e) => (e.y = clamp(640 - e.y, e.id >= 20 ? bossY : B.engageY, 640)))
   if (w === 7) {
     a.hurt(10)
     a.mobs.filter(engageable).forEach((e) => hit(a, e, 2, 4))
