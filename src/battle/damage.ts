@@ -1,11 +1,12 @@
-import { type Enemy, Arena, dist, clamp, type Point } from './model'
+import { type Enemy, Arena, dist, clamp, engageable, type Point } from './model'
 import { units } from '../content/units'
 import { colors } from '../content/skills'
 export function multiplier(def: number, crit: number, weak: boolean, corrode: boolean) {
   return ((weak ? 1.38 : 1) * (corrode ? 1.22 : 1) * crit * 100) / (100 + def * (corrode ? 0.2 : 1))
 }
 export function hit(a: Arena, e: Enemy, factor: number, school = -1) {
-  if (e.hp <= 0) return
+  // Arrival-lane enemies are deliberately protected until they enter the readable arena.
+  if (!engageable(e)) return
   const b = a.b,
     u = units[e.id],
     c = a.rand() < Math.min(0.8, b.crit)

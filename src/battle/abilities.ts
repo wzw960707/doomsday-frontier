@@ -1,4 +1,4 @@
-import { Arena, clamp, dist, type Point, type Zone, type Enemy } from './model'
+import { Arena, clamp, dist, engageable, type Point, type Zone, type Enemy } from './model'
 import { hit, blast, bolt, chain } from './damage'
 import { skills, colors } from '../content/skills'
 import { balance as B } from '../content/balance'
@@ -11,6 +11,7 @@ export function line(a: Arena, p: Point, angle: number, w: number, n: number, s:
   a.show('beam', start, colors[s], w, { x: p.x + 900 * dx, y: p.y + 900 * dy }, 0.21)
   for (const e of a.mobs)
     if (
+      engageable(e) &&
       Math.abs((e.x - p.x) * dy - (e.y - p.y) * dx) < w + 14 &&
       (both || (e.x - p.x) * dx + (e.y - p.y) * dy > 0)
     )
@@ -24,7 +25,7 @@ function pull(a: Arena, p: Point, e: Point & { id: number }, strength: number) {
   const L = dist(e, p) || 1
   const d = Math.min(L, strength * (a.b.hero === 7 ? 1.6 : 1) * ('hp' in e && e.id >= 20 ? 0.15 : 1))
   e.x = clamp(e.x + ((p.x - e.x) * d) / L)
-  e.y = clamp(e.y + ((p.y - e.y) * d) / L, 24, B.wall)
+  e.y = clamp(e.y + ((p.y - e.y) * d) / L, B.engageY, B.wall)
 }
 export function cast(a: Arena, id: number) {
   const s = skills[id],
@@ -82,7 +83,7 @@ export function cast(a: Arena, id: number) {
       break
     case 5:
       a.show('phoenix', t, color, 200, origin, 0.9)
-      for (const e of a.mobs) {
+      for (const e of a.mobs.filter(engageable)) {
         e.burn = duration
         hit(a, e, p, 0)
       }
@@ -93,7 +94,7 @@ export function cast(a: Arena, id: number) {
       break
     case 7:
       for (const e of area()) {
-        e.y = Math.max(20, e.y - 85)
+        e.y = Math.max(B.engageY, e.y - 85)
         if (evo) e.ice = 2
         hit(a, e, p, 1)
       }
@@ -116,7 +117,7 @@ export function cast(a: Arena, id: number) {
       break
     case 17:
       a.show('ring', { x: 300, y: 400 }, color, 550)
-      for (const e of a.mobs) {
+      for (const e of a.mobs.filter(engageable)) {
         if (a.skills[0] && e.burn > 0) blast(a, e, 90, 1.2, 0)
         hit(a, e, p * (e.ice > 0 ? 1.6 : 1), 2)
         e.ice = duration
@@ -134,7 +135,7 @@ export function cast(a: Arena, id: number) {
       zone(origin)
       break
     case 20:
-      for (const e of a.mobs.filter((e) => e.hp > 0).slice(-2 - lv)) {
+      for (const e of a.mobs.filter(engageable).slice(-2 - lv)) {
         a.show('missile', origin, color, 6, e)
         blast(a, e, r, p, 3)
         if (evo) a.zone(3, e, 2, r)
@@ -143,7 +144,7 @@ export function cast(a: Arena, id: number) {
     case 25:
       for (const e of area()) {
         a.show('ring', e, color, 50)
-        e.y = Math.max(22, e.y - (e.id >= 20 ? 50 : 245))
+        e.y = Math.max(B.engageY, e.y - (e.id >= 20 ? 50 : 245))
         e.corrode = 5
         hit(a, e, p, 4)
       }
@@ -158,14 +159,14 @@ export function cast(a: Arena, id: number) {
         line(a, t, 0.35 + (i * Math.PI) / (evo ? 4 : 2), r, p, 4, true)
       break
     case 29:
-      for (const e of a.mobs) {
+      for (const e of a.mobs.filter(engageable)) {
         a.show('boom', e, color, 40)
         hit(a, e, e.hp / e.max < (a.branch[id] === 1 ? 0.5 : 0.4) && e.id < 20 ? 1000 : p, 4)
-        if (evo) e.y = Math.max(25, e.y - 120)
+        if (evo) e.y = Math.max(B.engageY, e.y - 120)
       }
       break
     case 31:
-      for (const e of a.mobs)
+      for (const e of a.mobs.filter(engageable))
         if (
           Math.abs(angle - Math.atan2(e.y - origin.y, e.x - origin.x)) <
           0.52 * (a.branch[id] === 1 ? 1.32 : 1)
@@ -198,7 +199,7 @@ export function cast(a: Arena, id: number) {
       break
     case 35:
       poison(t)
-      for (const e of a.mobs)
+      for (const e of a.mobs.filter(engageable))
         if (e.poison > 0) {
           blast(a, e, r, p * (1 + e.stacks * 0.18), 5)
           e.poison = 0
@@ -217,7 +218,7 @@ function pulse(a: Arena, z: Zone) {
   switch (id) {
     case 1:
       line(a, z, z.angle, r, p, 0)
-      if (evo) for (const e of a.mobs) if (e.flash > 0) e.slow = 2
+      if (evo) for (const e of a.mobs.filter(engageable)) if (e.flash > 0) e.slow = 2
       break
     case 2: {
       const e = a.pick(group()) || f
@@ -243,7 +244,7 @@ function pulse(a: Arena, z: Zone) {
       }
       break
     case 10: {
-      const e = a.pick(a.mobs)
+      const e = a.pick(a.mobs.filter(engageable))
       if (e) chain(a, z, e, evo ? 2 : 1, r, p)
       z.cd = 0.28
       break
@@ -284,7 +285,8 @@ function pulse(a: Arena, z: Zone) {
       break
     case 18:
     case 19: {
-      const target = id === 18 ? f : (a.mobs.find((e) => e.id === 5) ?? a.mobs[0])
+      const target =
+        id === 18 ? f : (a.mobs.find((e) => engageable(e) && e.id === 5) ?? a.mobs.find(engageable))
       if (target) {
         a.show('bullet', z, colors[3], 3, target)
         hit(a, target, p, 3)
@@ -392,7 +394,7 @@ export function action(a: Arena, key: 'active' | 'med' | 'device') {
   switch (a.b.hero) {
     case 0:
       a.boost = 6
-      for (const e of a.mobs.slice(-8)) {
+      for (const e of a.mobs.filter(engageable).slice(-8)) {
         a.show('bullet', a.player, '#ffdf67', 6, e)
         hit(a, e, 4)
       }
@@ -415,25 +417,25 @@ export function action(a: Arena, key: 'active' | 'med' | 'device') {
       break
     case 5:
       a.shield += 120
-      for (const e of a.mobs) {
-        e.y = Math.max(22, e.y - 220)
+      for (const e of a.mobs.filter(engageable)) {
+        e.y = Math.max(B.engageY, e.y - 220)
         hit(a, e, 3)
       }
       break
     case 6:
-      for (const e of a.mobs) {
+      for (const e of a.mobs.filter(engageable)) {
         bolt(a, e, 4)
         e.ice = 3
       }
       break
     case 7:
-      for (const e of a.mobs) {
-        e.y = 45
+      for (const e of a.mobs.filter(engageable)) {
+        e.y = B.engageY
         hit(a, e, 3, 4)
       }
       break
     case 8:
-      for (const e of a.mobs) {
+      for (const e of a.mobs.filter(engageable)) {
         poison(e, 4)
         e.leech = 4
       }

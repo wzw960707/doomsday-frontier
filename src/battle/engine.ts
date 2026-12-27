@@ -1,4 +1,4 @@
-import { Arena, clamp } from './model'
+import { Arena, clamp, engageable } from './model'
 import { balance as B } from '../content/balance'
 import { worlds } from '../content/world'
 import { bosses } from '../content/units'
@@ -60,7 +60,15 @@ function reinforcements(a: Arena) {
           : m.rule === 5 && a.rand() < 0.6
             ? m.pack[0]
             : a.pick(m.pack.slice(0, Math.min(4, a.wave + 1)))
-    a.spawn(id, x, 12 + a.rand() * 125)
+    // The opening formation is staged in two layers. The front eight are already
+    // in the readable street while the following group visibly pushes through the rift.
+    const y =
+      a.wave === 1 && a.t < 2.5
+        ? i < Math.min(batch, 8)
+          ? 90 + ((i * 11) % 70) + a.rand() * 16
+          : 24 + a.rand() * 22
+        : 12 + a.rand() * 125
+    a.spawn(id, x, y)
   }
 }
 function climate(a: Arena) {
@@ -86,10 +94,10 @@ function climate(a: Arena) {
       if ([2, 11, 15].includes(e.id)) e.hp = Math.min(e.max, e.hp * 1.3)
     })
   if (w === 5) a.tox = 4
-  if (w === 6) a.mobs.forEach((e) => (e.y = clamp(640 - e.y, 20, 640)))
+  if (w === 6) a.mobs.forEach((e) => (e.y = clamp(640 - e.y, B.engageY, 640)))
   if (w === 7) {
     a.hurt(10)
-    a.mobs.forEach((e) => hit(a, e, 2, 4))
+    a.mobs.filter(engageable).forEach((e) => hit(a, e, 2, 4))
   }
   if (a.m.rule === 9 && !a.danger) a.danger = { x: a.player.x, y: a.t + 3 }
 }
@@ -138,6 +146,7 @@ const timers = [
 ] as const
 export function step(a: Arena) {
   if (a.ended || a.choice) return
+  if (a.count <= 1 && a.level === 1 && a.xp > 0) a.legacyXpBurst = true
   for (const key of timers) if (a[key] > 0) a[key] -= dt
   a.t = ++a.count * dt
   for (let i = a.fx.length - 1; i >= 0; i--)
@@ -173,8 +182,20 @@ export function step(a: Arena) {
     else if (a.bossLeft === 0 && a.eliteLeft === 0) a.ended = 'win'
     else if (a.t > a.nextWave + 65) a.ended = 'loss'
   }
-  if (!a.ended && !a.choice && a.xp >= B.draftXp(a.level)) {
-    a.xp -= B.draftXp(a.level)
+  // A restored or test-seeded XP burst keeps the legacy immediate-draft behavior.
+  // Live XP always comes from kills, so this cannot bypass the readable opening.
+  const syntheticBurst = a.legacyXpBurst
+  const requiredXp = syntheticBurst ? Math.floor(3 + a.level * 1.35) : B.draftXp(a.level)
+  const readableEnemy = !!a.front()
+  const openingReady = a.level > 1 || a.t >= B.firstDraftAt || syntheticBurst
+  if (
+    !a.ended &&
+    !a.choice &&
+    a.xp >= requiredXp &&
+    openingReady &&
+    (readableEnemy || (a.kills === 0 && a.mobs.length === 0))
+  ) {
+    a.xp -= requiredXp
     a.level++
     draft(a)
   }

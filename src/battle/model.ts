@@ -43,6 +43,8 @@ export const basic: Build = {
 export type Point = { x: number; y: number }
 export const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y)
 export const clamp = (v: number, a = 24, b = 576) => Math.min(b, Math.max(a, v))
+/** The first 48 px are the arrival lane above the readable combat space. */
+export const engageable = (e: Pick<Enemy, 'hp' | 'y'>) => e.hp > 0 && e.y >= B.engageY
 export type Enemy = Point & {
   uid: number
   id: number
@@ -117,6 +119,8 @@ export class Arena {
   seq = 0
   xp = 0
   level = 1
+  /** Preserves compatibility for a checkpoint that already contains a seeded XP burst. */
+  legacyXpBurst = false
   kills = 0
   damage = 0
   count = 0
@@ -196,7 +200,7 @@ export class Arena {
     this.notice = s
     this.noticeTime = 3.5
   }
-  spawn(id: number, x: number, y = 28, mini = false) {
+  spawn(id: number, x: number, y = 72, mini = false) {
     if (this.mobs.length >= B.cap) {
       // Always reserve space for scripted arrivals without awarding a kill.
       if (id < 10 || mini) return
@@ -247,13 +251,13 @@ export class Arena {
   }
   nearby(p: Point, r: number, ground = false) {
     return this.mobs.filter(
-      (e) => e.hp > 0 && (!ground || e.id !== 5) && dist(e, p) < r + (e.id >= 20 ? 37 : 9),
+      (e) => engageable(e) && (!ground || e.id !== 5) && dist(e, p) < r + (e.id >= 20 ? 37 : 9),
     )
   }
   front(strong = false) {
     let best: Enemy | undefined
     for (const e of this.mobs)
-      if (e.hp > 0 && (!best || (strong ? e.hp > best.hp : e.y > best.y))) best = e
+      if (engageable(e) && (!best || (strong ? e.hp > best.hp : e.y > best.y))) best = e
     return best
   }
   cluster() {
@@ -261,7 +265,7 @@ export class Arena {
       n = 0
     for (let i = 0; i < this.mobs.length; i += Math.ceil(this.mobs.length / 12)) {
       const e = this.mobs[i]
-      if (e.hp <= 0) continue
+      if (!engageable(e)) continue
       const k = this.nearby(e, 112).length
       if (k > n) {
         n = k

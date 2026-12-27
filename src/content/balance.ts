@@ -4,9 +4,13 @@ export const balance = {
   cap: 145,
   wall: 710,
   width: 600,
+  engageY: 48,
   spawn: 2.25,
+  /** Enemies need a short, readable opening before the first draft can interrupt play. */
+  firstDraftAt: 8.5,
+  /** The old curve let a single opening pack produce six drafts in twelve seconds. */
+  draftXp: (l: number) => Math.floor(15 + l * 2 + l ** 1.15),
   levelXp: (l: number) => Math.round(120 + l ** 1.35 * 35),
-  draftXp: (l: number) => Math.floor(3 + l * 1.35),
   hp: (rank: number, wave: number) => 1 + 0.029 * rank + 0.00014 * rank * rank + 0.045 * (wave - 1),
   density: (rank: number, wave: number) => Math.min(8, 0.94 + 0.011 * rank + 0.097 * wave),
   hit: (rank: number, wave: number) => 1 + rank * 0.018 + wave * 0.032,

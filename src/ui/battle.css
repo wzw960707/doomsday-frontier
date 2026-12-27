@@ -188,10 +188,10 @@
   inset: 0;
   display: flex;
   padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom));
-  background: #030e20ab;
+  background: #030e2070;
   align-items: center;
   justify-content: center;
-  backdrop-filter: blur(3px);
+  backdrop-filter: blur(2px);
 }
 .battleModal {
   width: min(98%, 480px);
@@ -200,9 +200,9 @@
   display: flex;
   flex-direction: column;
   text-align: center;
-  gap: 1.1em;
-  background: linear-gradient(145deg, #213e5bfa, #0d1c32fa);
-  padding: 1.6em;
+  gap: 0.78em;
+  background: linear-gradient(145deg, #213e5be8, #0d1c32e4);
+  padding: 1.15em;
   border: 1px solid var(--edge);
   border-top: 3px solid #64dbff;
   border-radius: 10px;
@@ -218,7 +218,9 @@
 }
 .battleModal.wide {
   width: min(95vw, 890px);
-  background: linear-gradient(155deg, #123055f5, #091831eb);
+  background: linear-gradient(155deg, #123055df, #091831d8);
+  padding: 0.95em 1.1em;
+  gap: 0.65em;
 }
 .battleModal .eyebrow {
   font: 700 1.1em var(--digit);
@@ -228,7 +230,7 @@
 .draft {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1em;
+  gap: 0.7em;
 }
 .pick {
   position: relative;
@@ -254,8 +256,8 @@
 .pickBody {
   width: 100%;
   flex-direction: column;
-  gap: 0.82em;
-  padding: 1.52em 1em 1em;
+  gap: 0.58em;
+  padding: 1.05em 0.82em 0.8em;
   position: relative;
   border: 1px solid var(--tone);
   border-top: 4px solid var(--tone);
@@ -286,6 +288,7 @@
 .pickBody p {
   font-weight: 500;
   font-size: 0.95em;
+  margin: 0.1em 0;
 }
 .pickBody small:last-child {
   font-weight: 500;
