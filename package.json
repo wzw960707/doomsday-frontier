@@ -1,0 +1,33 @@
+{
+ "name": "doomsday-frontier",
+ "version": "1.0.0",
+ "private": true,
+ "type": "module",
+ "scripts": {
+  "dev": "vite",
+  "build": "tsc --noEmit && vite build",
+  "preview": "vite preview",
+  "test": "tsx --test tests/*.test.ts",
+  "balance": "tsx tools/balance.ts",
+  "e2e": "tsx tools/flows.ts",
+  "format": "prettier --write src tools tests",
+  "endurance": "tsx tools/endurance.ts"
+ },
+ "dependencies": {
+  "@fontsource/rajdhani": "^5.2.5",
+  "lucide-react": "^0.525.0",
+  "react": "^19.1.0",
+  "react-dom": "^19.1.0"
+ },
+ "devDependencies": {
+  "@types/node": "^22",
+  "@types/react": "^19",
+  "@types/react-dom": "^19",
+  "@vitejs/plugin-react": "^4.5",
+  "playwright": "^1.53",
+  "prettier": "^3.5",
+  "tsx": "^4.20",
+  "typescript": "~5.8",
+  "vite": "^6.3"
+ }
+}

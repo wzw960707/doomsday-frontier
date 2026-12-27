@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.local
+tmp/
+*.log
+test-results/
+.codex_last_message.txt

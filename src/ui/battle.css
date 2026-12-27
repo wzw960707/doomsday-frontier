@@ -1,0 +1,472 @@
+.fight {
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 2vw;
+  padding: max(9px, env(safe-area-inset-top)) 0 max(9px, env(safe-area-inset-bottom));
+  --battleH: calc(100dvh - 18px);
+}
+.arenaWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: min(98vw, calc((var(--battleH) - 154px) * 0.75));
+  max-height: 100%;
+  min-width: 300px;
+  background: #081223;
+  box-shadow:
+    0 0 0 1px #699fc667,
+    0 0 42px #0006;
+  border-radius: 7px;
+  overflow: hidden;
+}
+.battleStat,
+.xp,
+.life,
+.battleButtons {
+  display: flex;
+  align-items: center;
+  gap: 0.54em;
+}
+.battleStat {
+  height: 45px;
+  justify-content: space-between;
+  font-weight: 800;
+  padding: 0 0.4em;
+  background: #10253d;
+  font-size: clamp(12px, 1.7vh, 17px);
+}
+.battleStat b {
+  color: var(--accent);
+}
+.battleStat .square,
+.speed {
+  width: 39px;
+  height: 38px;
+  border: 1px solid #9fe4ff50;
+  border-radius: 4px;
+  color: #dbf5ff;
+  background: #1c3556;
+}
+.battleStat span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22em;
+}
+.xp,
+.life {
+  height: 23px;
+  font: 700 15px var(--digit);
+  padding: 0 0.66em;
+  color: #91ebff;
+  background: #0b1829;
+}
+.arena {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3/4;
+  min-height: 0;
+  flex-shrink: 1;
+  overflow: hidden;
+}
+.arena canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+.life {
+  color: #a4f6da;
+  height: 26px;
+}
+.life .bar i {
+  background: linear-gradient(90deg, #1bbd7f, #60f1b2);
+}
+.bossBar,
+.broadcast,
+.objective {
+  position: absolute;
+  top: 3%;
+  left: 50%;
+  translate: -50% 0;
+  width: 78%;
+  padding: 0.5em;
+  text-align: center;
+  background: #061630bc;
+  pointer-events: none;
+  font-size: 0.9em;
+  font-weight: 800;
+  border-radius: 4px;
+}
+.bossBar .bar {
+  margin-top: 0.3em;
+}
+.bossBar .bar i {
+  background: linear-gradient(90deg, #d73352, #ff815b);
+}
+.broadcast {
+  top: 17%;
+  width: max-content;
+  max-width: 98%;
+  background: linear-gradient(90deg, transparent, #0a172fde 13%, #0a172fdf 86%, transparent);
+  color: #ffe59a;
+  padding: 0.58em 1.7em;
+  animation: arrive 0.22s;
+}
+.objective {
+  top: auto;
+  bottom: 9%;
+  left: 4px;
+  translate: none;
+  width: auto;
+  color: #8be5ff;
+}
+.objective:empty {
+  display: none;
+}
+.battleButtons {
+  padding: 5px;
+  min-height: 60px;
+}
+.battleButtons button {
+  flex: 1;
+  height: 50px;
+  background: linear-gradient(#234773, #152743);
+  border: 1px solid #6096cc7d;
+  border-radius: 6px;
+  font-size: clamp(12px, 1.75vh, 17px);
+}
+.battleButtons .ultimate {
+  flex: 1.6;
+  color: #122039;
+  background: linear-gradient(#ffda62, #ffae1b);
+  box-shadow: inset 0 -3px #a56618;
+}
+.battleLeft,
+.battleRight {
+  width: min(24vw, 340px);
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  max-height: 84vh;
+  overflow-y: auto;
+}
+.battleLeft > small:first-child {
+  color: var(--ice);
+  font: 700 1em var(--digit);
+  letter-spacing: 0.16em;
+}
+.battleLeft h2 {
+  color: var(--accent);
+}
+.learned {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5em;
+}
+.learned > *:not(.skillArt) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.learned .skillArt {
+  width: 3em;
+}
+.learned small {
+  font-size: 0.75em;
+}
+.battleRight .learned {
+  justify-content: flex-start;
+}
+.veil {
+  position: absolute;
+  z-index: 10;
+  inset: 0;
+  display: flex;
+  padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom));
+  background: #030e20ab;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(3px);
+}
+.battleModal {
+  width: min(98%, 480px);
+  max-height: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  gap: 1.1em;
+  background: linear-gradient(145deg, #213e5bfa, #0d1c32fa);
+  padding: 1.6em;
+  border: 1px solid var(--edge);
+  border-top: 3px solid #64dbff;
+  border-radius: 10px;
+  box-shadow: 0 20px 90px #041023b8;
+  animation: arrive 0.22s;
+}
+.battleModal > * {
+  flex-shrink: 0;
+}
+.battleModal h2 {
+  font-size: 1.7em;
+  letter-spacing: 0.12em;
+}
+.battleModal.wide {
+  width: min(95vw, 890px);
+  background: linear-gradient(155deg, #123055f5, #091831eb);
+}
+.battleModal .eyebrow {
+  font: 700 1.1em var(--digit);
+  color: var(--accent);
+  margin-bottom: -0.65em;
+}
+.draft {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1em;
+}
+.pick {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+}
+.lock {
+  position: absolute;
+  top: 0.45em;
+  right: 0.45em;
+  background: #07132680;
+  border-radius: 6px;
+  color: #e9faff;
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+}
+.pick.locked .lock {
+  background: var(--accent);
+  color: var(--ink);
+}
+.pickBody {
+  width: 100%;
+  flex-direction: column;
+  gap: 0.82em;
+  padding: 1.52em 1em 1em;
+  position: relative;
+  border: 1px solid var(--tone);
+  border-top: 4px solid var(--tone);
+  border-radius: 8px;
+  overflow: hidden;
+  background: linear-gradient(150deg, #1a324a, #10203a);
+  justify-content: flex-start;
+  isolation: isolate;
+}
+.pickBody:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 6%, var(--tone), transparent 62%);
+  opacity: 0.37;
+  z-index: -1;
+}
+.pickBody .skillArt {
+  width: 5.1em;
+}
+.pickBody b {
+  font-size: 1.16em;
+}
+.pickBody em {
+  color: var(--accent);
+  font-size: 0.85em;
+}
+.pickBody p {
+  font-weight: 500;
+  font-size: 0.95em;
+}
+.pickBody small:last-child {
+  font-weight: 500;
+  color: var(--tone);
+  border-top: 1px solid #a4b3de36;
+  padding-top: 0.74em;
+  margin-top: auto;
+}
+@media (max-aspect-ratio: 13/10), (max-width: 850px) {
+  .battleLeft,
+  .battleRight {
+    display: none;
+  }
+  .arenaWrap {
+    width: min(
+      100vw,
+      calc((100dvh - 154px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 0.75)
+    );
+    max-width: 100%;
+  }
+  .fight {
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+}
+@media (max-width: 680px) and (orientation: portrait) {
+  .arenaWrap {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+  }
+  .arena {
+    flex: 1;
+    aspect-ratio: auto;
+  }
+  .battleButtons {
+    min-height: 68px;
+  }
+  .battleStat {
+    height: 50px;
+  }
+  .veil {
+    padding-inline: 9px;
+  }
+  .draft {
+    grid-template-columns: 1fr;
+    gap: 0.56em;
+  }
+  .battleModal {
+    gap: 0.74em;
+    padding: 1em;
+  }
+  .battleModal.wide {
+    width: 100%;
+    padding: 0.85em;
+    gap: 0.62em;
+  }
+  .battleModal h2 {
+    font-size: 1.35rem;
+  }
+  .battleModal .eyebrow {
+    font-size: 13px;
+    margin: 0;
+  }
+  .pickBody {
+    display: grid;
+    grid-template-columns: 3.7rem 1fr;
+    justify-items: start;
+    gap: 0.22em 0.67em;
+    text-align: left;
+    padding: 0.85em 0.66em;
+    border-top-width: 1px;
+    border-left: 4px solid var(--tone);
+  }
+  .pickBody b {
+    font-size: 1.08em;
+    max-width: calc(100% - 38px);
+  }
+  .pickBody .skillArt {
+    grid-row: 1/5;
+    width: 3.67rem;
+  }
+  .pickBody p {
+    font-size: 13px;
+    line-height: 1.46;
+  }
+  .pickBody small:last-child {
+    border: 0;
+    padding: 0;
+    font-size: 12px;
+  }
+  .lock {
+    top: 3px;
+    right: 4px;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .battleLeft,
+  .battleRight {
+    display: none;
+  }
+  .fight {
+    padding: 0;
+  }
+  .arenaWrap {
+    height: 100%;
+    width: 48vw;
+    min-width: 0;
+    overflow: visible;
+  }
+  .arena {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+  .battleStat,
+  .battleButtons,
+  .xp,
+  .life {
+    position: absolute;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1em;
+    z-index: 1;
+    height: auto;
+    width: 24vw;
+    left: 1vw;
+    top: 5%;
+    border-radius: 7px;
+    padding: 0.65em;
+    font-size: 13px;
+  }
+  .battleButtons {
+    right: 1vw;
+    left: auto;
+    top: 50%;
+    translate: 0 -50%;
+  }
+  .battleButtons button,
+  .battleButtons .ultimate {
+    width: 100%;
+    min-height: 52px;
+  }
+  .xp,
+  .life {
+    top: auto;
+    bottom: 19%;
+    flex-direction: row;
+    gap: 0.15em;
+  }
+  .life {
+    bottom: 4%;
+  }
+  .battleModal.wide {
+    padding: 0.4em;
+    gap: 0.4em;
+  }
+  .battleModal .eyebrow {
+    display: none;
+  }
+  .battleModal h2 {
+    font-size: 16px;
+  }
+  .pickBody {
+    font-size: 12px;
+    gap: 0.3em;
+    padding: 0.56em;
+  }
+  .pickBody .skillArt {
+    width: 3em;
+  }
+  .pickBody small,
+  .pickBody small:last-child {
+    font-size: 11px;
+  }
+  .lock {
+    height: 32px;
+    width: 32px;
+  }
+}
+.overlayPause {
+  position: absolute !important;
+  top: var(--safe);
+  left: 8px;
+  z-index: 2;
+}
