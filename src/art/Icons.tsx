@@ -1,370 +1,279 @@
-import { useId } from 'react'
-import {
-  Shield,
-  Flame,
-  Orbit,
-  CloudLightning,
-  Bot,
-  Box,
-  RadioTower,
-  ShieldHalf,
-  Microscope,
-  Factory,
-  Warehouse,
-  Landmark,
-  Cross,
-  Dumbbell,
-  Hotel,
-  BatteryCharging,
-  Skull,
-  Atom,
-  Snowflake,
-  Dna,
-  Swords,
-  FlaskConical,
-  Bug,
-  CircleDot,
-  Sun,
-  Wind,
-  Shell,
-  Grip,
-  Disc,
-  Timer,
-  Focus,
-  TriangleAlert,
-  Waypoints,
-  Siren,
-  Layers,
-  Magnet,
-  Hexagon,
-  Dog,
-  Plane,
-  Drill,
-  Fan,
-  Star,
-  HeartPulse,
-  Zap,
-  Bomb,
-  Volleyball,
-  Combine,
-  CloudRain,
-  Volume2,
-  ShieldAlert,
-  Waves,
-  Tornado,
-  Biohazard,
-  CodeXml,
-  Satellite,
-  Container,
-  KeyRound,
-  Target,
-  Scan,
-  Component,
-  Power,
-  ServerCog,
-  Cpu,
-  Origami,
-  UnfoldVertical,
-} from 'lucide-react'
+import { memo } from 'react'
 import { colors, grades, gradeColors, skills } from '../content/skills'
-import { gearName } from '../content/gear'
+import { gearName, sets } from '../content/gear'
 import type { Currency } from '../meta/profile'
-const pictures = [
-  CircleDot,
-  Flame,
-  CloudRain,
-  Orbit,
-  Bomb,
-  Origami,
-  Zap,
-  Magnet,
-  Target,
-  Grip,
-  Waypoints,
-  Tornado,
-  Drill,
-  Wind,
-  Hexagon,
-  ShieldHalf,
-  Snowflake,
-  Star,
-  RadioTower,
-  Plane,
-  Fan,
-  Dog,
-  Scan,
-  Bot,
-  Volleyball,
-  UnfoldVertical,
-  Disc,
-  Timer,
-  Swords,
-  Atom,
-  CloudLightning,
-  FlaskConical,
-  Bug,
-  Dna,
-  Waves,
-  Biohazard,
-]
-export function SkillArt({ id }: { id: number }) {
+import { Badge, Finish, usePaint, spectra, flare, repeat, radial, type Paint } from './finish'
+import { finishes, gearGlyphs } from './gearGlyphs'
+import { glyphs } from './skillGlyphs'
+
+export const SkillArt = memo(function SkillArt({ id }: { id: number }) {
   const s = skills[id],
-    Icon = pictures[id]
+    p = usePaint(spectra[s.school])
   return (
-    <span
-      className="skillArt"
-      title={s.name}
-      style={{ color: colors[s.school], borderColor: gradeColors[s.grade] }}
-    >
-      <Icon size="68%" strokeWidth={2.2} />
+    <span className="skillArt" title={s.name} style={{ color: colors[s.school] }}>
+      <Badge p={p} grade={s.grade} school={s.school}>
+        {glyphs[id](p)}
+      </Badge>
     </span>
   )
-}
-export const symbols = [
-  Shield,
-  Box,
-  Atom,
-  BatteryCharging,
-  CloudLightning,
-  HeartPulse,
-  Layers,
-  Siren,
-  ShieldAlert,
-  Combine,
-  Component,
-  Volume2,
-  Sun,
-  Satellite,
-  CodeXml,
-  KeyRound,
-  Skull,
-  Power,
-  Dumbbell,
-  Flame,
-  TriangleAlert,
-  Shell,
-  Focus,
-  Star,
-  Container,
-  Factory,
-  ServerCog,
-  Cpu,
-]
-export const baseIcons = [
-  Landmark,
-  Factory,
-  Microscope,
-  BatteryCharging,
-  Dumbbell,
-  Cross,
-  Warehouse,
-  RadioTower,
-  Hotel,
-  Shield,
-]
-type Art = Currency | 'tasks' | 'events' | 'shop' | 'codex' | 'wing' | 'crate' | 'gear'
-const shapes = {
-  gold: (
-    <>
-      <ellipse cx="50" cy="50" rx="41" ry="42" fill="#a9640f" />
-      <ellipse cx="48" cy="45" rx="40" ry="40" fill="#ffd145" stroke="#ffed94" strokeWidth="4" />
-      <circle cx="48" cy="45" r="30" fill="#e28a10" stroke="#f4ab1d" strokeWidth="4" />
-      <path fill="#fff094" d="M25 32H73L49 67L38 50H49L54 42H32Z" />
-    </>
-  ),
-  crystal: (
-    <>
-      <path fill="#006dba" d="M4 61L39 12L68 6L96 26L87 65L36 96L9 85Z" />
-      <path fill="#40eeff" d="M4 57L40 10L68 5L95 25L64 50L12 82Z" />
-      <path fill="#00c1ff" d="M12 82L63 48L74 54L34 90Z" />
-      <path fill="#e4ffff" d="M4 60L40 10L69 6L52 19L32 40L66 22L43 48L11 74Z" />
-      <path fill="#9ffaff" d="M66 25L95 26L76 49L63 48Z" />
-    </>
-  ),
-  metal: (
-    <>
-      <path fill="#6886ab" d="M2 62L22 32L70 8L94 23V67L35 93L4 80Z" />
-      <path fill="#b2cde4" d="M7 53L60 28L91 44L36 71Z" />
-      <path fill="#374966" d="M37 71L91 45V68L37 94Z" />
-      <path fill="#e0f2ff" d="M9 25L63 3L94 17L39 42Z" />
-      <path fill="#8cacf2" d="M9 25L39 42V57L9 42Z" />
-      <path fill="#ffb534" d="M60 33L76 26V43L60 49Z" />
-    </>
-  ),
-  data: (
-    <>
-      <path fill="#b484ff" d="M6 20L82 7L95 78L20 92Z" />
-      <path fill="#47347a" d="M18 29L74 18L83 68L28 78Z" />
-      <path fill="#f1c6ff" d="M30 37L64 30L69 59L36 65Z" />
-    </>
-  ),
-  token: (
-    <>
-      <path fill="#fb6091" d="M51 4L95 29V72L50 97L6 73V29Z" />
-      <path fill="#8b2156" d="M50 17L84 37V67L50 84L18 65V35Z" />
-      <path fill="#ffe6f6" d="M50 26L58 46L77 46L62 57L67 76L50 64L32 76L40 57L22 46H42Z" />
-    </>
-  ),
-  points: (
-    <>
-      <path fill="#427ce8" d="M20 0H43L50 42L64 0H85L70 53H30Z" />
-      <path fill="#ffd657" d="M23 42L50 29L79 43V77L50 95L23 76Z" />
-      <path fill="#ca611f" d="M50 39L57 57H73L59 66L64 82L50 71L36 82L41 66L27 57H43Z" />
-    </>
-  ),
-  tasks: (
-    <g transform="rotate(10 50 50)">
-      <path fill="#274267" stroke="#d7efff" strokeWidth="3" d="M13 14H78V94H13Z" />
-      <path fill="#f6fafb" d="M19 18H73V87H19Z" />
-      <path fill="#a7c6dc" d="M25 34H67V41H25ZM25 49H59V56H25ZM25 63H52V70H25Z" />
-      <path fill="#c57310" d="M25 12H34V4H55V12H65V27H25Z" />
-      <path fill="#ffda54" d="M25 9H34V3H55V9H65V22H25Z" />
-      <path fill="#1f4872" d="M37 9H52V15H37Z" />
-      <path fill="#ffb51e" stroke="#71441f" strokeWidth="2" d="M44 63L57 68L85 31L96 41L64 87L39 74Z" />
-      <path fill="none" stroke="#fffca4" strokeWidth="4" d="M43 65L58 72L88 34" />
-    </g>
-  ),
-  events: (
-    <g transform="rotate(-9 50 50)">
-      <path
-        fill="#ffb324"
-        stroke="#81311e"
-        strokeWidth="3"
-        d="M47 32C-6 28 21 -26 49 24C72 -25 104 25 52 32L61 18Q76 10 74 20L51 29L28 16L28 22Z"
-      />
-      <path fill="#ba2930" d="M10 32L50 17L90 33V79L53 96L10 82Z" />
-      <path fill="#ff7452" d="M10 35L54 45V92L10 79Z" />
-      <path fill="#ffbd27" d="M25 32L43 37V91L26 86ZM67 38L80 34V84L65 91Z" />
-      <path fill="#ef443f" stroke="#8e3224" strokeWidth="2" d="M4 28L52 38L96 26V45L52 58L4 48Z" />
-      <path fill="#ffc430" d="M5 28L45 17L96 26L52 39Z" />
-      <path fill="#ffeb61" d="M21 31L39 35V55L21 51ZM66 34L82 30V49L66 55Z" />
-      <path fill="#fff6ba" d="M6 28L48 19L22 29L50 37Z" />
-    </g>
-  ),
-  shop: (
-    <>
-      <path fill="#213855" stroke="#9fc6e2" strokeWidth="3" d="M12 32H88V90H12Z" />
-      <path fill="#7fa5c7" d="M20 47H80V81H20Z" />
-      <path fill="#192d4b" d="M29 54H49V81H29ZM55 54H72V73H55Z" />
-      <path
-        fill="#ee6339"
-        stroke="#882935"
-        strokeWidth="2"
-        d="M17 12H83L97 39Q95 55 79 49Q66 57 53 48Q36 58 24 49Q6 56 3 39Z"
-      />
-      <path fill="#fff0ce" d="M31 12H44L41 44Q33 55 22 46ZM58 12H71L79 45Q69 54 60 46Z" />
-      <path fill="#ffae64" d="M18 12H82L85 20H14Z" />
-      <path fill="#ffc530" d="M8 81H93V90H8Z" />
-    </>
-  ),
-  codex: (
-    <g transform="rotate(12 50 50)">
-      <path fill="#172c50" stroke="#aaccea" strokeWidth="3" d="M13 15L28 6H87V82L75 94H13Z" />
-      <path fill="#c8ddf6" d="M16 80H79L72 90H16Z" />
-      <path fill="#317bd3" d="M13 15H77V81H13Z" />
-      <path fill="#f4ae3f" d="M20 14H28V81H20Z" />
-      <path fill="#eefbff" d="M34 36H72L53 61L45 47H54L57 43H37Z" />
-    </g>
-  ),
-  wing: (
-    <>
-      <path fill="#ed8a1e" d="M2 10L36 23L49 8L64 23L98 10L90 46L51 94L10 49Z" />
-      <path
-        fill="#ffe674"
-        d="M0 8L34 19L47 55L7 28ZM100 8L65 19L54 55L93 28ZM9 36L46 60L52 81L17 54ZM92 36L53 61L48 82L82 55Z"
-      />
-      <path fill="#133268" stroke="#ffce59" strokeWidth="4" d="M51 7L30 30L50 76L70 30Z" />
-      <path fill="#6ff6ff" d="M51 15L40 32L50 55L59 32Z" />
-    </>
-  ),
-  crate: (
-    <>
-      <path fill="#5c7d98" d="M2 30L42 10L98 22V73L54 94L2 84Z" />
-      <path fill="#263653" d="M55 43L98 22V73L55 94Z" />
-      <path fill="#cce0f5" d="M2 30L42 10L98 22L54 43Z" />
-      <path fill="#ffb324" d="M10 32L54 13L71 16L26 35V88L11 85ZM39 40L81 19L91 22L49 43V93L39 91Z" />
-    </>
-  ),
-  gear: null,
-}
-export function Art({ kind }: { kind: Art }) {
-  const id = 'shine' + useId().replaceAll(':', '')
-  return (
-    <svg className="art" viewBox="0 0 100 100" aria-hidden>
-      <defs>
-        <linearGradient id={id} x2="0.4" y2="1">
-          <stop stopColor="#ffffea" stopOpacity=".65" />
-          <stop offset=".54" stopColor="#fff" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      {shapes[kind]}
-      <path fill={'url(#' + id + ')'} d="M22 26L57 13L80 27L18 56Z" />
-    </svg>
-  )
-}
-export function GearArt({ id, quality = 0 }: { id: number; quality?: number }) {
-  const i = id % 6,
-    col = [
-      '#ff6f25',
-      '#61a3ff',
-      '#76f7fd',
-      '#ffba2e',
-      '#9865fc',
-      '#64ea77',
-      '#ff5265',
-      '#cbdded',
-      '#5de0d0',
-      '#ffc05a',
-    ][Math.floor(id / 6)]
-  const Sign = symbols[3 + Math.floor(id / 6)]
+})
+export const GearArt = memo(function GearArt({ id, quality = 0 }: { id: number; quality?: number }) {
+  const set = Math.floor(id / 6),
+    p = usePaint(finishes[set])
   return (
     <span
       className="gearArt"
       title={grades[quality] + ' ' + gearName(id)}
       style={{ color: gradeColors[quality] }}
     >
-      <svg viewBox="0 0 100 100">
-        <g stroke="#17283f" strokeWidth="2" strokeLinejoin="round">
-          {i === 0 ? (
-            <g transform="rotate(-31 50 50)">
-              <path fill="#909fb9" d="M2 31H68V36H98V49H67V57H50L59 77H44L34 56H25L21 70H13V50H2Z" />
-              <path fill="#273749" d="M21 37H92V47H21ZM29 21H54V30H29Z" />
-              <path fill={col} d="M8 32H30V48H9ZM39 36H61V44H39ZM44 61H55V70H44Z" />
-            </g>
-          ) : i === 1 ? (
-            <>
-              <path fill="#e8efff" d="M13 50Q14 9 57 12Q94 15 88 72L69 88L22 79Z" />
-              <path fill="#162e4a" d="M12 39L80 49L63 72L18 59Z" />
-              <path fill={col} d="M16 43L72 52L62 63L20 56Z" />
-            </>
-          ) : i === 2 ? (
-            <>
-              <path
-                fill="#abbbd8"
-                d="M9 39L19 13L37 8L51 23L65 9L84 17L93 44L78 54L73 86L50 95L24 83L20 54Z"
-              />
-              <path fill="#283854" d="M18 26L51 40L84 27L71 78L49 88L28 75Z" />
-              <path fill={col} d="M17 29L50 46L84 29L77 49L51 64L22 49Z" />
-            </>
-          ) : (
-            <>
-              <path
-                fill="#97a7bf"
-                d={
-                  i === 3
-                    ? 'M51 4L91 27V72L51 96L9 73V27Z'
-                    : i === 4
-                      ? 'M11 10H89V90H11Z'
-                      : 'M5 53L24 28L51 17L80 28L96 52L76 82L26 82Z'
-                }
-              />
-              <path fill="#253549" d="M22 28H78V72H22Z" />
-              <circle fill={col} cx="50" cy="50" r="21" />
-              <Sign x={35} y={35} width={30} height={30} stroke="#142944" />
-            </>
-          )}
-        </g>
-      </svg>
+      <Badge p={p} grade={quality} school={sets[set].school}>
+        {gearGlyphs[id % 6](p, set)}
+      </Badge>
     </span>
   )
+})
+
+const inks = {
+  gold: ['#fffbaa', '#ffb511', '#ad4306'],
+  crystal: spectra[2],
+  metal: finishes[7],
+  data: spectra[4],
+  token: ['#ffc6be', '#ff4883', '#99115b'],
+  points: spectra[3],
+  tasks: spectra[3],
+  events: spectra[0],
+  shop: spectra[2],
+  codex: spectra[1],
+  wing: spectra[3],
+  crate: spectra[3],
+  gear: finishes[9],
+  med: ['#fff8e5', '#ff645e', '#b52244'],
+  base: spectra[2],
+  heroes: spectra[1],
+  battle: spectra[0],
+  trials: spectra[4],
+} satisfies Record<Currency | string, string[]>
+type Kind = keyof typeof inks
+const gold = '#ffcb40',
+  black = '#101a31'
+function item(kind: Kind, p: Paint) {
+  switch (kind) {
+    case 'gold':
+      return (
+        <g transform="rotate(26 50 50)">
+          <circle cx="51" cy="54" r="43" fill={p.glass} stroke="#9d4218" strokeWidth="3" />
+          <circle cx="46" cy="46" r="42" fill={p.glass} stroke="#fff4b5" strokeWidth="2" />
+          <circle cx="46" cy="46" r="34" fill={p.core} stroke="#c4690d" strokeWidth="3" />
+          <circle
+            cx="46"
+            cy="46"
+            r="30"
+            strokeDasharray="3 5"
+            fill="none"
+            stroke="#ffeb77"
+            strokeWidth="3"
+          />
+          <path d="M23 35H70L45 70 33 50H44L49 43H29Z" fill={p.light} stroke="#ac4509" strokeWidth="3" />
+          <path d="M23 33H70L45 66 36 49H44L50 42H29Z" fill="#fffbd0" />
+          {flare(p, 14, 26, 12)}
+        </g>
+      )
+    case 'crystal':
+      return (
+        <>
+          <path
+            fill={p.energy}
+            stroke="#1452c4"
+            strokeWidth="2"
+            d="M4 61L35 13 69 5 98 29 85 67 40 95 9 85Z"
+          />
+          <path fill={p.glass} d="M4 61L36 13 69 5 55 29 19 73ZM19 73L55 29 94 29 74 55 39 92Z" />
+          <path fill={p.shade} d="M40 93L74 55 95 30 85 67ZM10 84L18 74 40 93Z" />
+          <path
+            fill="#faffff"
+            d="M8 62L37 15 67 6 44 20 33 36 55 29 15 76 29 43ZM55 29L93 29 77 36ZM21 77L72 54 40 89 49 70Z"
+          />
+          {flare(p, 57, 29, 14)}
+        </>
+      )
+    case 'metal':
+      return (
+        <>
+          {repeat(3, (i) => (
+            <g transform={`translate(${[1, 18, 8][i]} ${[43, 29, 3][i]})`}>
+              <path
+                d="M0 25L49 1 79 10 80 31 30 54 0 45Z"
+                fill={p.metal}
+                stroke={black}
+                strokeWidth="2"
+              />
+              <path fill={p.dark} d="M30 35L79 11V31L30 54Z" />
+              <path fill="#e5f6ff" d="M1 25L50 2 78 11 30 35Z" />
+              <path fill="#9aabc5" d="M10 25L52 5 67 11 29 30Z" />
+              <path fill={gold} d="M16 18L24 14 54 23V42L45 46V28Z" />
+              <path fill="#fff" d="M2 25L28 34 21 38H2Z" />
+            </g>
+          ))}
+          {flare(p, 38, 12, 8)}
+        </>
+      )
+    case 'data':
+      return (
+        <g transform="rotate(-14 50 50)">
+          <path fill={p.dark} stroke={p.light} strokeWidth="2" d="M11 9H72L90 30V90H11Z" />
+          <path fill={p.energy} d="M16 13H68L85 32V84H16Z" />
+          <path d="M24 26H64L76 37V70H24Z" fill={black} stroke={p.metal} strokeWidth="3" />
+          {repeat(6, (i) => (
+            <path d={`M${23 + i * 10} 76v12`} stroke={gold} strokeWidth="5" />
+          ))}
+          <path d="M31 40L50 30 70 40 50 51ZM31 47L50 57 70 47V54L50 65 31 54Z" fill={p.glass} />
+          {flare(p, 32, 36, 9)}
+        </g>
+      )
+    case 'points':
+    case 'token':
+      return (
+        <g>
+          {kind === 'points' && (
+            <path fill={p.metal} stroke="#2570cb" strokeWidth="6" d="M10 4H37L49 41 63 4H90L70 55H32Z" />
+          )}
+          <g transform={kind === 'points' ? 'translate(11 19) scale(.78)' : 'rotate(-9 50 50)'}>
+            <path fill={p.glass} stroke={p.shade} strokeWidth="3" d="M50 3L92 26V74L50 97 8 74V26Z" />
+            <path fill={p.dark} stroke={p.light} strokeWidth="2" d="M50 13L83 32V68L50 87 17 68V32Z" />
+            <path fill={p.energy} d="M50 21L58 40 80 43 64 57 68 78 50 65 31 78 36 57 20 43 42 40Z" />
+            <path fill={p.light} d="M50 21V51L21 43 42 40ZM50 51L68 78 64 56 80 43Z" />
+            {flare(p, 33, 21, 10)}
+          </g>
+        </g>
+      )
+    case 'gear':
+      return gearGlyphs[2](p, 9)
+    case 'heroes':
+      return gearGlyphs[1](p, 1)
+    case 'trials':
+      return gearGlyphs[3](p, 4)
+    case 'battle':
+      return (
+        <>
+          {radial(
+            2,
+            <g transform="rotate(45 50 50)">
+              <path d="M42 91L41 33 50 1 59 33 58 91Z" fill={p.metal} stroke={black} strokeWidth="3" />
+              <path fill={p.energy} d="M27 69L42 57H58L73 69 50 75Z" />
+            </g>,
+          )}
+          {flare(p, 48, 48, 13)}
+        </>
+      )
+    case 'base':
+      return (
+        <>
+          <path
+            d="M3 74L19 50 32 44V24L50 8 70 24V45L82 49 97 75 52 95Z"
+            fill={p.metal}
+            stroke={black}
+            strokeWidth="3"
+          />
+          <path
+            fill={p.dark}
+            d="M50 34L69 25V45L50 58ZM53 70L83 54 94 73 53 91ZM11 70L23 55 46 69V90Z"
+          />
+          <path fill={p.glass} d="M25 42L49 51 77 41V53L49 64 25 54ZM21 64L41 72V79L18 70Z" />
+          {flare(p, 47, 19, 10)}
+        </>
+      )
+    case 'med':
+    case 'events':
+    case 'crate':
+      return (
+        <g transform="rotate(-9 50 50)">
+          <path d="M6 30L44 11 94 26V78L55 96 6 81Z" fill={p.energy} stroke={black} strokeWidth="3" />
+          <path d="M6 31L55 44V94L6 80Z" fill={kind === 'crate' ? p.dark : p.energy} />
+          <path d="M55 44L94 26V78L55 96Z" fill={kind === 'crate' ? p.metal : p.shade} />
+          <path d="M6 30L44 11 94 26 55 44Z" fill={p.glass} />
+          <path d="M4 44L55 58 96 40" stroke={black} strokeWidth="4" fill="none" />
+          {kind === 'med' ? (
+            <path fill="#fff" d="M23 45L35 48V60L48 63V74L35 71V83L23 80V68L11 65V54L23 57Z" />
+          ) : (
+            <path fill={gold} d="M14 32L52 14 64 17 26 35V87L14 83ZM39 39L77 21 88 24 51 42V93L39 90Z" />
+          )}
+          {kind === 'events' && (
+            <path
+              fill="none"
+              stroke="#fff184"
+              strokeWidth="6"
+              d="M44 27C40-11-9 9 44 27C76-17 92 25 44 27"
+            />
+          )}
+          {flare(p, 55, 43, 10)}
+        </g>
+      )
+    case 'shop':
+      return (
+        <>
+          <path d="M13 31H87V90H13Z" fill={p.metal} stroke={black} strokeWidth="3" />
+          <path d="M26 50H46V88H26ZM53 50H79V79H53Z" fill={p.dark} />
+          <path
+            d="M17 12H83L97 40Q96 55 79 49Q64 56 52 48Q36 56 24 49Q8 56 3 40Z"
+            fill={p.energy}
+            stroke={black}
+            strokeWidth="3"
+          />
+          <path fill="white" d="M31 13H45L41 44Q32 54 22 45ZM58 12H70L78 46Q70 53 62 45Z" />
+          <path fill={gold} d="M10 82H92V91H10Z" />
+          {flare(p, 20, 18, 10)}
+        </>
+      )
+    case 'tasks':
+    case 'codex':
+      return (
+        <g transform="rotate(10 50 50)">
+          <path fill={p.dark} stroke={black} strokeWidth="3" d="M12 15L28 5H86V81L74 95H12Z" />
+          <path fill={p.metal} d="M14 79H82L70 90H14Z" />
+          <path fill={kind === 'tasks' ? p.metal : p.energy} d="M12 15H76V81H12Z" />
+          <path fill={gold} d="M19 14H28V81H19Z" />
+          {kind === 'tasks' ? (
+            <>
+              <path fill={p.dark} d="M34 32H68V37H34ZM34 44H59V49H34Z" />
+              <path
+                fill={p.glass}
+                stroke={black}
+                strokeWidth="2"
+                d="M32 64L43 58 55 67 83 29 97 40 56 87Z"
+              />
+            </>
+          ) : (
+            <path fill="white" d="M33 36H71L53 63 44 48H53L57 43H37Z" />
+          )}
+          {flare(p, 27, 17, 8)}
+        </g>
+      )
+    case 'wing':
+      return (
+        <>
+          <path
+            fill={p.energy}
+            stroke={black}
+            strokeWidth="2"
+            d="M2 10L36 23 49 8 64 23 98 10 90 46 51 94 10 49Z"
+          />
+          <path
+            fill={p.light}
+            d="M0 8L34 19 47 55 7 28ZM100 8L65 19 54 55 93 28ZM9 36L46 60 52 81 17 54ZM92 36L53 61 48 82 82 55Z"
+          />
+          <path fill={p.dark} stroke={gold} strokeWidth="4" d="M51 7L30 30 50 76 70 30Z" />
+          <path fill="#6ff6ff" d="M51 15L40 32 50 55 59 32Z" />
+          {flare(p, 49, 26, 10)}
+        </>
+      )
+  }
 }
+export const Art = memo(function Art({ kind }: { kind: Kind }) {
+  const p = usePaint(inks[kind])
+  return (
+    <svg className="art" viewBox="0 0 100 100" aria-hidden="true" strokeLinejoin="round">
+      <Finish p={p} />
+      {item(kind, p)}
+    </svg>
+  )
+})

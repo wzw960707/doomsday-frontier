@@ -1,5 +1,5 @@
 // The face is drawn once in its own coordinate system, then mounted on each operator's rig.
-const schemes = [
+export const schemes = [
   ['#faffff', '#c9ddf0', '#7792ba', '#132445', '#ff611c', '#43efff'],
   ['#627398', '#334062', '#1b2442', '#10172f', '#9f74ff', '#e487ff'],
   ['#ffcd72', '#ed8736', '#a83c29', '#372030', '#ffb726', '#5efffb'],

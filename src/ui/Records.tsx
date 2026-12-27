@@ -17,7 +17,7 @@ import { power, verify } from '../meta/profile'
 import { portrait } from '../art/operator'
 import { Art, SkillArt, GearArt } from '../art/Icons'
 import { Beast } from '../art/Beast'
-import { skills, paths, schools, grades, colors } from '../content/skills'
+import { skills, paths, schools, grades, colors, gradeColors } from '../content/skills'
 import { sets } from '../content/gear'
 import { units, heroes, bosses } from '../content/units'
 import { worlds, label } from '../content/world'
@@ -112,7 +112,7 @@ export function Codex() {
     [tab, set] = useState(route.index ?? 0)
   const count = (id: number) => p.totals['unit' + id] || 0
   return (
-    <PageBox title="边境图鉴" sub="ARCHIVE">
+    <PageBox cls="tactical archive" title="边境图鉴" sub="ARCHIVE">
       <Tabs
         items={['异能', '异兽', '首领', '装备', '干员', '区域', '收藏品', '流派']}
         index={tab}
@@ -141,16 +141,22 @@ export function Codex() {
       <div className="cards codex">
         {tab === 0 &&
           skills.map((s) => (
-            <div key={s.id} className="panel">
+            <article
+              key={s.id}
+              className="panel skillEntry"
+              style={
+                { '--tone': colors[s.school], '--grade': gradeColors[s.grade] } as React.CSSProperties
+              }
+            >
               <div className="row">
                 <SkillArt id={s.id} />
                 <div>
                   <h3>
-                    {s.name}　<small style={{ color: colors[s.school] }}>{schools[s.school]}</small>
+                    {s.name} <small className="schoolTag">{schools[s.school]}</small>
                   </h3>
-                  <p>
-                    {grades[s.grade]} / {s.type} / {s.cd} 秒
-                  </p>
+                  <div className="entryStats">
+                    <b>{grades[s.grade]}</b>　{s.type}　<em>{s.cd}s</em>
+                  </div>
                 </div>
               </div>
               <p>{s.desc}</p>
@@ -158,15 +164,30 @@ export function Codex() {
                 使用 {p.totals['skill' + s.id] || 0} 次　
                 {typeof s.requires === 'number' ? '前置 ' + skills[s.requires].name : ''}
               </small>
-              <p className="cyan">{s.evolution}</p>
-              <small>Lv.2 + {skills[s.partner].name} 或自身 Lv.3</small>
-            </div>
+              <div className="entryEvo">
+                <SkillArt id={s.partner} />
+                <div>
+                  <small>Lv.2 + {skills[s.partner].name} 或自身 Lv.3</small>
+                  <p>
+                    <b>{s.evolution.split(' · ')[0]}</b> · {s.evolution.split(' · ')[1]}
+                  </p>
+                </div>
+              </div>
+            </article>
           ))}
         {(tab === 1 || tab === 2) &&
           units
             .filter((u) => (tab === 1 ? u.id < 20 : u.id >= 20))
             .map((u) => (
-              <div key={u.id} className="panel">
+              <div
+                key={u.id}
+                className="panel bestiary"
+                style={
+                  {
+                    '--tone': u.id >= 20 ? bosses[u.id - 20].color : u.id >= 10 ? '#ffb654' : '#62dcf7',
+                  } as React.CSSProperties
+                }
+              >
                 <div className="row">
                   <Beast id={u.id} />
                   <div>
@@ -184,7 +205,11 @@ export function Codex() {
             ))}
         {tab === 3 &&
           sets.map((s) => (
-            <div className="panel" key={s.id}>
+            <div
+              className="panel"
+              key={s.id}
+              style={{ '--tone': colors[s.school] } as React.CSSProperties}
+            >
               <h3>
                 {s.name}　{p.book.filter((id) => Math.floor(id / 6) === s.id).length}/6
               </h3>
@@ -234,7 +259,11 @@ export function Codex() {
           ))}
         {tab === 7 &&
           paths.map((path) => (
-            <div className="panel" key={path.core}>
+            <div
+              className="panel"
+              key={path.core}
+              style={{ '--tone': colors[skills[path.core].school] } as React.CSSProperties}
+            >
               <div className="row">
                 <SkillArt id={path.core} />
                 <SkillArt id={path.aux} />

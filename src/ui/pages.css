@@ -547,45 +547,43 @@ input[type='range'] {
 .enemyRow .beast {
   width: 5em;
 }
+
 .gearArt,
 .skillArt {
   display: inline-flex;
   width: 4.6em;
   aspect-ratio: 1;
   position: relative;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  border-radius: 7px;
-  border: 1.8px solid currentColor;
-  isolation: isolate;
   flex-shrink: 0;
-  background: #0d192e;
+  vertical-align: middle;
+  filter: drop-shadow(0 3px 3px #0307159e);
 }
-.gearArt:before,
-.skillArt:before {
+.gearArt svg,
+.skillArt svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.gearArt::after,
+.skillArt::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, currentColor, transparent 70%, currentColor);
-  opacity: 0.45;
-  z-index: -1;
+  clip-path: polygon(13% 0, 94% 0, 100% 6%, 100% 88%, 88% 100%, 6% 100%, 0 94%, 0 13%);
+  background: linear-gradient(112deg, transparent 33%, #ffffff50 45%, #f6ffff96 47%, transparent 58%)
+    120% 0/360% 100% no-repeat;
+  pointer-events: none;
 }
-.skillArt:before {
-  background:
-    repeating-conic-gradient(from 92deg, transparent 0deg 22deg, currentColor 29deg 31deg),
-    radial-gradient(currentColor, transparent 71%);
-  opacity: 0.46;
+@keyframes gleam {
+  0% {
+    background-position: 120% 0;
+  }
+  100% {
+    background-position: -25% 0;
+  }
 }
-.skillArt svg.lucide {
-  width: 67%;
-  height: 67%;
-  filter: drop-shadow(0 2px 3px #0b1335) drop-shadow(0 0 6px currentColor);
-}
-.gearArt svg {
-  width: 88%;
-  height: 88%;
-  filter: drop-shadow(0 2px 3px #080f24);
+:is(.item, .pickBody, .codex > .panel):hover :is(.gearArt, .skillArt)::after {
+  animation: gleam 0.82s ease-out;
 }
 .gearRow > * {
   flex: 1;
@@ -597,8 +595,8 @@ input[type='range'] {
   width: 100%;
 }
 .unknown {
-  opacity: 0.3;
-  filter: grayscale(1);
+  opacity: 0.67;
+  filter: saturate(0.55);
 }
 .inventory {
   grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
@@ -613,7 +611,7 @@ input[type='range'] {
   flex-direction: column;
   gap: 0.22em;
 }
-.item > span:nth-child(2) {
+.item .levelTag {
   position: absolute;
   left: 6px;
   top: 4px;
@@ -1090,7 +1088,7 @@ dialog header button {
   .item small {
     font-size: 0.76rem;
   }
-  .item > span:nth-child(2) {
+  .item .levelTag {
     font-size: 1em;
   }
   .modalBody {
@@ -1159,4 +1157,392 @@ dialog header button {
   inset: 0;
   overflow: hidden;
   pointer-events: none;
+}
+/* The plates use a clipped outer seam and a separate raised surface. */
+.tactical {
+  --tone: #78ddff;
+  background:
+    linear-gradient(112deg, #06111b90, #111f3199),
+    repeating-linear-gradient(129deg, #92cfff0d 0 1px, transparent 1px 15px),
+    radial-gradient(ellipse at top left, #254868, transparent 62%), #08101c;
+}
+.tactical .pageHead {
+  background: linear-gradient(110deg, #202f3f, #0e1a2a 60%, #273746);
+  border-bottom: 1px solid #87beda;
+  box-shadow:
+    inset 0 -4px #0005,
+    0 8px 15px #0004;
+}
+.tactical .pageHead h1:before {
+  content: '';
+  display: inline-block;
+  width: 0.2em;
+  height: 1em;
+  background: #ffca48;
+  transform: skew(-16deg);
+  margin: 0 0.6em -0.08em 0;
+  box-shadow: 0.32em 0 #ffc0486b;
+}
+:is(.tactical, .gearDetail) :is(.tabs button, .secondary, .line),
+.operators .operatorRow button {
+  clip-path: var(--cut);
+  border-radius: 0;
+}
+.tactical .tabs button {
+  background: linear-gradient(#233649, #101b29);
+  border-top: 1px solid #7a94a963;
+}
+.tactical .tabs button.on {
+  background: linear-gradient(110deg, #2b718b, #1b445e);
+  color: #edffff;
+  box-shadow:
+    inset 0 1px #8de3ff,
+    inset 0 -7px 18px #31a2ff48;
+}
+.tactical .panel:not(.roster),
+.gearDetail > div,
+.battleLeft.panel,
+.battleRight.panel {
+  --steelCut: polygon(15px 0, 100% 0, 100% calc(100% - 17px), calc(100% - 17px) 100%, 0 100%, 0 15px);
+  position: relative;
+  isolation: isolate;
+  clip-path: var(--steelCut);
+  border-radius: 0;
+  border: 0;
+  background: linear-gradient(
+    125deg,
+    var(--grade, var(--tone, #86dfff)),
+    #7597ab 12%,
+    #283642 34%,
+    #34465b 83%,
+    var(--tone, #86dfff)
+  );
+  box-shadow: none;
+}
+.tactical .panel:not(.roster):before,
+.gearDetail > div:before,
+.battleLeft.panel:before,
+.battleRight.panel:before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  pointer-events: none;
+  clip-path: inherit;
+  background:
+    linear-gradient(105deg, var(--grade, var(--tone, #8de5ff)) 9%, transparent 72%) top left/58% 3px
+      no-repeat,
+    repeating-linear-gradient(115deg, #dce9f90a 0 1px, transparent 1px 8px),
+    radial-gradient(
+      ellipse at 0 0,
+      color-mix(in srgb, var(--tone, #86dfff) 19%, transparent),
+      transparent 66%
+    ),
+    linear-gradient(134deg, #1e3043, #0c1726 69%, #172534);
+  box-shadow:
+    inset 0 0 0 4px #040b143f,
+    inset 0 -6px 12px #020611a6,
+    inset 0 2px 2px #f3ffff38;
+}
+.tactical .panel:not(.roster):after {
+  content: '';
+  position: absolute;
+  bottom: 5px;
+  right: 18px;
+  width: 31px;
+  height: 5px;
+  transform: skew(-35deg);
+  background: repeating-linear-gradient(90deg, var(--tone) 0 5px, transparent 5px 8px);
+  opacity: 0.76;
+  pointer-events: none;
+}
+.tactical .cards,
+.gearPanel,
+.tactical .split > .stack,
+.tactical .inventory,
+.tactical .wear {
+  filter: drop-shadow(0 6px 6px #01071470);
+}
+.tactical .serial {
+  font: 700 1em var(--digit);
+  letter-spacing: 0.14em;
+  color: var(--tone);
+}
+.tactical .roster,
+.tactical .operatorRow button {
+  background: radial-gradient(
+    ellipse at 64% 35%,
+    color-mix(in srgb, var(--tone) 45%, white),
+    #28435f 51%,
+    #0a1626 95%
+  );
+  border: 1px solid #8db8d8aa;
+  box-shadow: inset 0 0 0 4px #172b439c;
+  clip-path: var(--cut);
+  border-radius: 0;
+}
+.tactical .operatorRow button.picked {
+  border: 2px solid #ffde81;
+  background: linear-gradient(145deg, #ffe6a1, #9b5810);
+}
+.tactical .operatorRow .picked span {
+  background: #ffcd65;
+  color: #151f2b;
+}
+.tactical .roster:after {
+  background:
+    linear-gradient(75deg, #051021cf, transparent 60%), linear-gradient(transparent 46%, #081623f2 92%);
+}
+.tactical .roster .serial,
+.research .serial {
+  position: absolute;
+  right: 1.25em;
+  top: 1.25em;
+  background: #061021b8;
+  padding: 0.22em 0.54em;
+  clip-path: var(--cut);
+}
+.tactical .roster .serial {
+  left: 1em;
+  right: auto;
+  z-index: 2;
+  color: #fff;
+}
+.tactical .roster .standTitle {
+  border-left: 3px solid var(--grade);
+  padding-left: 0.85em;
+}
+.tactical .roster .standTitle p {
+  color: #ebf6ff;
+}
+.statPlates {
+  margin-top: 0.9em;
+}
+.statPlates b {
+  padding: 0.5em;
+  color: #bed0e4;
+  font-size: 0.91em;
+  clip-path: var(--cut);
+  background: linear-gradient(124deg, #0a1523, #06101f);
+  border-bottom: 2px solid var(--tone);
+}
+.statPlates em {
+  color: #fff;
+  font-size: 1.6em;
+  line-height: 1;
+}
+.trainingTrack,
+.talentTrack {
+  display: flex;
+  gap: 5px;
+  margin-top: 0.5em;
+  height: 5px;
+  transform: skew(-20deg);
+}
+.trainingTrack,
+.talentTrack i {
+  background: #050d18;
+}
+.trainingTrack i,
+.talentTrack .active {
+  background: linear-gradient(90deg, var(--tone), #d8fbff);
+  box-shadow: 0 0 9px var(--tone);
+}
+.talentTrack i {
+  flex: 1;
+}
+.tactical .item {
+  min-width: 0;
+  padding: 0.42em 0.42em 0.6em;
+  background: linear-gradient(
+    148deg,
+    #243446,
+    #0a1220 70%,
+    color-mix(in srgb, var(--grade) 25%, #09101b)
+  );
+  clip-path: var(--cut);
+  border-bottom: 2px solid var(--grade);
+  box-shadow: inset 0 0 0 1px #819eb15e;
+  gap: 0.4em;
+}
+.item em {
+  color: #c1d0e2;
+  font-size: 0.84em;
+  font-family: inherit;
+}
+.item .levelTag {
+  left: 0.32em;
+  top: 0.35em;
+  padding: 0.05em 0.42em;
+  background: #050f21d9;
+  clip-path: polygon(25% 0, 100% 0, 85% 100%, 0 100%, 0 25%);
+  color: var(--grade);
+}
+.wear .item .levelTag {
+  top: 1.72em;
+}
+.wear .item > .lucide {
+  top: 2.05em;
+}
+.wear .gearArt:after {
+  animation: gleam 4s ease-in-out infinite;
+}
+.wear button:nth-child(even) .gearArt:after {
+  animation-delay: 1s;
+}
+.gearPanel .serial {
+  font-size: 0.64em;
+}
+.gearDetail > div {
+  --tone: #71d4ef;
+}
+.gearDetail,
+.gearDetail > div {
+  border-radius: 0;
+}
+.gearDetail .gearArt {
+  width: 6em;
+}
+.gearDetail .inset {
+  clip-path: var(--cut);
+  border-radius: 0;
+}
+.gearDetail header {
+  background: linear-gradient(108deg, #305374, #0f263d);
+  border-top: 2px solid var(--ice);
+}
+.research .panel > .row .skillArt {
+  width: 5.7em;
+}
+.research .panel h2,
+.research .row p {
+  margin: 0;
+}
+.researchSkills {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.74em;
+  background: #05102194;
+  clip-path: var(--cut);
+  padding: 1em 0.32em;
+}
+.researchSkills > div {
+  display: grid;
+  justify-items: center;
+  gap: 0.36em;
+  min-width: 0;
+}
+.researchSkills .skillArt {
+  width: min(4.55em, 92%);
+}
+.researchSkills small {
+  color: #e7f1fc;
+  font-weight: bold;
+  font-size: 0.86em;
+}
+.research .primary {
+  margin-top: auto;
+}
+.archive .skillEntry {
+  display: flex;
+  flex-direction: column;
+  gap: 0.48em;
+}
+.skillEntry h3 {
+  font-size: 1.34em;
+}
+.skillEntry .schoolTag {
+  font-size: 0.68em;
+  vertical-align: middle;
+  margin-left: 0.42em;
+}
+.skillEntry > .row .skillArt {
+  width: 5.4em;
+}
+.skillEntry > .row {
+  margin-bottom: 0.28em;
+}
+.entryStats {
+  color: #bbd2e9;
+  margin-top: 0.36em;
+  font-size: 0.94em;
+}
+.entryStats b {
+  color: var(--grade);
+}
+.archive .skillEntry p {
+  margin: 0;
+}
+.entryEvo {
+  display: flex;
+  gap: 0.7em;
+  align-items: center;
+  margin-top: auto;
+  background: linear-gradient(103deg, #091420dd, color-mix(in srgb, var(--tone) 12%, #07121d));
+  padding: 0.55em 0.68em;
+  clip-path: var(--cut);
+  border-bottom: 1px solid color-mix(in srgb, var(--tone) 45%, transparent);
+}
+.entryEvo .skillArt {
+  width: 2.7em;
+}
+.entryEvo p {
+  font-size: 0.87em;
+}
+.entryEvo b {
+  color: color-mix(in srgb, var(--tone) 70%, white);
+}
+.bestiary .beast {
+  width: 7em;
+  background: radial-gradient(
+    ellipse,
+    color-mix(in srgb, var(--tone) 20%, transparent),
+    transparent 73%
+  );
+}
+.bestiary h3 small {
+  color: var(--tone);
+}
+@media (min-width: 981px) and (max-width: 1170px),
+  (min-width: 681px) and (max-width: 810px),
+  (max-width: 385px) {
+  .research .serial {
+    display: none;
+  }
+}
+@media (max-width: 680px) {
+  .operators .roster .serial {
+    top: 0.78em;
+  }
+  .operators .roster .standTitle {
+    padding-left: 0.5em;
+    right: 51%;
+  }
+  .tactical .item {
+    padding: 0.28em 0.24em 0.5em;
+  }
+  .tactical .item em {
+    font-size: 0.79em;
+  }
+  .tactical .bagTools {
+    gap: 0.4em;
+  }
+  .item .levelTag {
+    font-size: 0.94em;
+  }
+  .wear .item .levelTag {
+    top: 1.9em;
+  }
+  .tactical .bagTools button {
+    padding-inline: 0.56em;
+  }
+  .tactical .gearPanel .serial {
+    display: none;
+  }
+  .archive .skillEntry .schoolTag {
+    font-size: 0.78em;
+  }
+  .gearDetail .gearArt {
+    width: 5em;
+  }
 }

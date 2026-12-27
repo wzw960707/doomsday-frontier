@@ -9,13 +9,8 @@ import {
   ChevronRight,
   ChevronsRight,
   Map,
-  FlaskConical,
-  UsersRound,
   Crosshair,
   Swords,
-  BriefcaseBusiness,
-  Landmark,
-  ShieldHalf,
   RadioTower,
   Star,
   Repeat2,
@@ -29,12 +24,12 @@ import { nextStage, power } from '../meta/profile'
 import { tasks } from '../meta/operations'
 import { worlds } from '../content/world'
 const nav = [
-  ['base', '基地', Landmark],
-  ['heroes', '干员', UsersRound],
-  ['map', '战役', Crosshair],
-  ['bag', '装备', BriefcaseBusiness],
-  ['tech', '科技', FlaskConical],
-  ['trials', '挑战', ShieldHalf],
+  ['base', '基地', 'base'],
+  ['heroes', '干员', 'heroes'],
+  ['map', '战役', 'battle'],
+  ['bag', '装备', 'gear'],
+  ['tech', '科技', 'data'],
+  ['trials', '挑战', 'trials'],
 ] as const
 const shortcuts = [
   ['tasks', '任务', 'tasks'],
@@ -175,9 +170,9 @@ export function Home() {
         </button>
       </section>
       <nav className="dock">
-        {nav.map(([to, name, Icon]) => (
+        {nav.map(([to, name, kind]) => (
           <button key={to} className={to === 'map' ? 'selected' : ''} onClick={() => go(to)}>
-            <Icon />
+            <Art kind={kind} />
             <strong>{name}</strong>
           </button>
         ))}

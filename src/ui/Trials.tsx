@@ -13,7 +13,7 @@ import {
 } from 'lucide-react'
 import { useGame, PageBox, Price, clock, pad, Tabs } from './context'
 import { mission, label } from '../content/world'
-import { Art, symbols } from '../art/Icons'
+import { Art } from '../art/Icons'
 import {
   activity,
   enterRoom,
@@ -97,8 +97,10 @@ export function Rift() {
           {r.rooms.map((row, i) => (
             <div key={i} className={i === r.step ? 'current' : i < r.step ? 'passed' : ''}>
               {row.map((n, j) => {
-                const Icon = symbols[[8, 16, 24, 1, 10, 5, 22][n]]
-                return <Icon key={j} />
+                const kind = (
+                  ['battle', 'trials', 'crystal', 'crate', 'wing', 'med', 'heroes'] as const
+                )[n]
+                return <Art key={j} kind={kind} />
               })}
               <small>{i + 1}</small>
             </div>

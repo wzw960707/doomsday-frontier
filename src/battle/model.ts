@@ -336,16 +336,19 @@ export class Arena {
     return a
   }
 }
-export function evolved(a: Arena, id: number) {
-  const s = skills[id]
+// Preview a single pick without changing levels, save data or the RNG.
+export function evolved(a: Arena, id: number, pick = -1) {
+  const s = skills[id],
+    level = a.skills[id] + Number(id === pick)
   return (
-    a.skills[id] >= 2 &&
+    level >= 2 &&
     !!(
       a.skills[s.partner] ||
+      s.partner === pick ||
       a.wild ||
       a.b.sets[s.school] >= 4 ||
       (a.b.talent >= 2 && [0, 6, 18, 30, 12, 15, 8, 24, 32, 20][a.b.hero] === id) ||
-      a.skills[id] >= 3
+      level >= 3
     )
   )
 }

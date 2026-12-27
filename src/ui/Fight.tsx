@@ -5,15 +5,12 @@ import {
   LockOpen,
   RefreshCw,
   Play,
-  Plus,
   Crosshair,
-  RadioTower,
   ChevronsRight,
   Timer,
   Shield,
   SkipForward,
   ArrowLeft,
-  HeartPulse,
 } from 'lucide-react'
 import { balance as B } from '../content/balance'
 import { heroes, bosses } from '../content/units'
@@ -23,9 +20,9 @@ import type { Arena } from '../battle/model'
 import { step } from '../battle/engine'
 import { focus } from '../battle/ai'
 import { action } from '../battle/abilities'
-import { draft, upgrade, branch, event } from '../battle/draft'
+import { draft, upgrade, branch, event, evolutionPreview } from '../battle/draft'
 import { Bar, useGame, clock } from './context'
-import { SkillArt } from '../art/Icons'
+import { SkillArt, GearArt, Art } from '../art/Icons'
 import { renderer } from '../art/field'
 import { track } from '../meta/profile'
 import { audio } from '../platform/audio'
@@ -142,7 +139,7 @@ export function Fight({
       }
       if ((!halt.current && !waiting) || !lastRender) {
         if (!low || !lastRender || a.choice || t - lastRender >= 32) {
-          render()
+          render(Math.min(acc, B.step))
           lastRender = t
         }
         if (t - lastUi > 95 || a.choice) {
@@ -283,7 +280,12 @@ export function Fight({
         </div>
         <div className="battleButtons">
           <button disabled={a.device > 0 || a.b.device < 0} onClick={() => fire('device')}>
-            <RadioTower />
+            {a.b.device >= 0 && (
+              <GearArt
+                id={a.b.device * 6 + 5}
+                quality={p.gear.find((g) => g.uid === p.wear[5])?.quality}
+              />
+            )}
             {a.device > 0 ? Math.ceil(a.device) + 's' : '装置'}
           </button>
           <button
@@ -291,11 +293,11 @@ export function Fight({
             disabled={a.active > 0 || a.jam > 0}
             onClick={() => fire('active')}
           >
-            <Crosshair />
+            <img className="actionPortrait" src={portrait(a.b.hero, true)} alt="" />
             {a.jam > 0 ? '干扰中' : a.active > 0 ? Math.ceil(a.active) + 's' : hero.active}
           </button>
           <button disabled={!a.med} onClick={() => fire('med')}>
-            <Plus />
+            <Art kind="med" />
             急救 ×{a.med}
           </button>
         </div>
@@ -325,7 +327,11 @@ export function Fight({
               <Pause />
             </button>
           )}
-          <section className={'battleModal ' + (a.choice === 'draft' && !pause ? 'wide' : '')}>
+          <section
+            role="dialog"
+            aria-modal="true"
+            className={'battleModal ' + (a.choice === 'draft' && !pause ? 'wide' : '')}
+          >
             {a.ended ? (
               <>
                 <h2>结算尚未保存</h2>
@@ -343,14 +349,23 @@ export function Fight({
                       : '本次战果将不计入奖励，裂隙探索会消耗一次机会。'
                     : label(a.m) + '　·　' + rules[rule]}
                 </p>
-                <div className="learned">
+                <div className="loadoutTitle">
+                  <b>已选异能</b>
+                  <em>{a.skills.filter(Boolean).length} / 36</em>
+                </div>
+                <div className="learned pausedSkills">
+                  {!a.skills.some(Boolean) && <small>升级后可选择异能</small>}
                   {a.skills.map(
                     (n, i) =>
                       !!n && (
-                        <span key={i}>
+                        <span
+                          key={i}
+                          style={{ '--tone': colors[skills[i].school] } as React.CSSProperties}
+                        >
                           <SkillArt id={i} />
+                          <b>{skills[i].name}</b>
                           <small>
-                            {skills[i].name} {n}
+                            {a.evo.includes(i) ? '已进化 · ' : ''}Lv.{n}
                           </small>
                         </span>
                       ),
@@ -375,21 +390,50 @@ export function Fight({
               </>
             ) : a.choice === 'draft' ? (
               <>
-                <small className="eyebrow">LEVEL UP　/　LV.{a.level}</small>
-                <h2>选择异能</h2>
-                <div className="draft">
+                <header className="tacticalHead">
+                  <div className="rankChip">
+                    <em>LV</em>
+                    <strong>{a.level}</strong>
+                  </div>
+                  <div>
+                    <em>LEVEL UP</em>
+                    <h2>选择异能</h2>
+                  </div>
+                  <div className="pickCount">
+                    <em>01 / 0{a.options.length}</em>
+                    <span>选择一项</span>
+                  </div>
+                </header>
+                <div className="draft" style={{ '--columns': a.options.length } as React.CSSProperties}>
                   {a.options.map((id) => {
                     const s = skills[id],
-                      lv = a.skills[id]
+                      lv = a.skills[id],
+                      changes = evolutionPreview(a, id),
+                      ready = changes.length > 0,
+                      partner = skills[s.partner],
+                      linked = a.skills[partner.id] > 0,
+                      evolved = a.evo.includes(id),
+                      linkedWith = skills.filter(
+                        (other) =>
+                          other.partner === id && a.skills[other.id] && !a.evo.includes(other.id),
+                      )
                     return (
                       <div
                         key={id}
-                        style={{ '--tone': colors[s.school] } as React.CSSProperties}
-                        className={'pick ' + (a.lock === id ? 'locked' : '')}
+                        style={
+                          {
+                            '--tone': colors[s.school],
+                            '--grade': gradeColors[s.grade],
+                          } as React.CSSProperties
+                        }
+                        className={
+                          'pick ' + (ready ? 'evolving ' : '') + (a.lock === id ? 'locked' : '')
+                        }
                       >
                         <button
                           className="lock"
                           aria-label="锁定选项"
+                          aria-pressed={a.lock === id}
                           onClick={() => {
                             a.lock = a.lock === id ? -1 : id
                             save()
@@ -399,29 +443,69 @@ export function Fight({
                           {a.lock === id ? <Lock /> : <LockOpen />}
                         </button>
                         <button className="pickBody" onClick={() => skip(id)}>
-                          <SkillArt id={id} />
-                          <b>
-                            {s.name}　<em>{lv ? 'Lv.' + lv + ' → ' + (lv + 1) : '新'}</em>
+                          <span className={'pickFlag ' + (ready ? 'ready' : lv ? 'upgrade' : '')}>
+                            {ready ? '可进化' : lv ? '升级' : '新'}
+                          </span>
+                          <span className="pedestal">
+                            <SkillArt id={id} />
+                          </span>
+                          <b className="pickName">
+                            {s.name} <em>{lv ? 'Lv.' + lv + ' → ' + (lv + 1) : 'Lv.1'}</em>
                           </b>
-                          <small style={{ color: gradeColors[s.grade] }}>
-                            {grades[s.grade]} · {schools[s.school]} / {s.type}
-                          </small>
-                          <p>
+                          <span className="affinity">
+                            <strong>{schools[s.school]}</strong>
+                            <b>{grades[s.grade]}</b> · {s.type}
+                          </span>
+                          <span className="pickDesc">
                             {s.desc}
                             {lv ? '，增强至 ' + Math.round(s.curve[lv] * 100) + '%' : ''}
-                          </p>
-                          <small>
-                            {lv >= 2 || (lv === 1 && a.skills[s.partner])
-                              ? '进化 · '
-                              : skills[s.partner].name + ' / Lv.3　'}
-                            {s.evolution}
-                          </small>
+                          </span>
+                          <span
+                            className={
+                              'evoStrip ' +
+                              (ready || linked || linkedWith.length || evolved ? 'linked' : '')
+                            }
+                          >
+                            {ready ? (
+                              changes.map((next) => (
+                                <span key={next.id}>
+                                  <strong>
+                                    {next.id === id
+                                      ? linked
+                                        ? partner.name + ' 联动'
+                                        : '本次进化'
+                                      : next.name + ' 联动'}
+                                  </strong>
+                                  <b>{next.evolution.split(' · ')[0]}</b>
+                                </span>
+                              ))
+                            ) : (
+                              <span>
+                                <strong>
+                                  {evolved
+                                    ? '已进化'
+                                    : linkedWith.length
+                                      ? linkedWith[0].name + ' 联动'
+                                      : linked
+                                        ? partner.name + ' 已就绪'
+                                        : partner.name + ' / 自身 Lv.3'}
+                                </strong>
+                                <b>
+                                  {
+                                    (!evolved && linkedWith.length ? linkedWith[0] : s).evolution.split(
+                                      ' · ',
+                                    )[0]
+                                  }
+                                </b>
+                              </span>
+                            )}
+                          </span>
                         </button>
                       </div>
                     )
                   })}
                 </div>
-                <div className="row center">
+                <div className="row center draftActions">
                   <button
                     className="secondary"
                     disabled={!a.roll}
@@ -441,6 +525,7 @@ export function Fight({
               </>
             ) : a.choice === 'branch' ? (
               <>
+                <SkillArt id={a.options[0]} />
                 <h2>{skills[a.options[0]].name} · 选择分支</h2>
                 <p>本次构筑永久生效</p>
                 <button className="primary" onClick={() => skip(1)}>
@@ -460,7 +545,7 @@ export function Fight({
                   {schools[a.special]}共鸣 · 增加出现率和施放速度，刷新 +3
                 </button>
                 <button className="secondary" onClick={() => skip(2)}>
-                  <HeartPulse /> 防护包 · 获得护盾和急救
+                  <Art kind="med" /> 防护包 · 获得护盾和急救
                 </button>
               </>
             )}

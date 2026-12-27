@@ -1,10 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { Arena } from '../src/battle/model'
+import { Arena, basic } from '../src/battle/model'
 import { step } from '../src/battle/engine'
 import { cast, abilities } from '../src/battle/abilities'
 import { multiplier } from '../src/battle/damage'
-import { draft, branch, upgrade, event } from '../src/battle/draft'
+import { draft, branch, upgrade, event, evolutionPreview } from '../src/battle/draft'
 import { campaign, worlds, special } from '../src/content/world'
 import { skills } from '../src/content/skills'
 test('campaign recipes and world gates', () => {
@@ -63,4 +63,34 @@ test('first deployment, replay after reload', () => {
   console.log(a.ended, a.hp, a.kills, a.t, a.evo, a.damage)
   assert.equal(a.ended, 'win')
   assert.ok(a.evo.length > 0)
+})
+
+test('preview matches an actual pick including reverse links, catalysts, sets and talent without changing the arena', () => {
+  for (const s of skills) {
+    for (const mode of ['other', 'partner', 'solo', 'wild', 'set', 'talent', 'already', 'none']) {
+      const a = new Arena(campaign[0], { ...basic, sets: Array(10).fill(0) })
+      const id = mode === 'other' ? s.partner : s.id
+      a.skills[s.id] = mode === 'other' || mode === 'solo' || mode === 'already' ? 2 : 1
+      if (mode === 'partner') a.skills[s.partner] = 1
+      if (mode === 'wild') a.wild = 1
+      if (mode === 'set') a.b.sets[s.school] = 4
+      if (mode === 'talent') a.b.talent = 2
+      if (mode === 'already') a.evo = [s.id]
+      a.choice = 'draft'
+      a.options = [id]
+      const before = JSON.stringify(a),
+        known = [...a.evo]
+      const preview = evolutionPreview(a, id).map((x) => x.id)
+      assert.equal(JSON.stringify(a), before)
+      upgrade(a, id)
+      assert.deepEqual(
+        preview,
+        a.evo.filter((x) => !known.includes(x)),
+      )
+      assert.equal(
+        preview.includes(s.id),
+        !['already', 'none'].includes(mode) && (mode !== 'talent' || s.id === 0),
+      )
+    }
+  }
 })

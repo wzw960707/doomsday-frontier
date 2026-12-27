@@ -27,7 +27,13 @@ try {
     const proto = CanvasRenderingContext2D.prototype
     const draw = proto.drawImage
     proto.drawImage = function (this: CanvasRenderingContext2D, ...args: Parameters<typeof draw>) {
-      if (this.canvas.closest('.arena') && args[0] instanceof HTMLCanvasElement) {
+      // Count only the single native-size backdrop blit, never individual sprites.
+      if (
+        args[0] instanceof HTMLCanvasElement &&
+        args[0].width === this.canvas.width &&
+        args[0].height === this.canvas.height &&
+        this.canvas.closest('.arena')
+      ) {
         const now = performance.now()
         if (last && !document.querySelector('.veil')) samples.push(now - last)
         last = now

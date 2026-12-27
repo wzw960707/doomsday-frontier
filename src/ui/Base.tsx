@@ -17,58 +17,7 @@ import { currencies } from '../meta/profile'
 import { balance as B } from '../content/balance'
 import { heroes } from '../content/units'
 import { portrait } from '../art/operator'
-import { baseIcons } from '../art/Icons'
-export function Facility({ i }: { i: number }) {
-  const Icon = baseIcons[i],
-    color = [
-      '#3fa4ff',
-      '#ff853d',
-      '#20ede1',
-      '#ffcd43',
-      '#7293ec',
-      '#74dd97',
-      '#ed9143',
-      '#b47dff',
-      '#6ca9e7',
-      '#ee6861',
-    ][i]
-  return (
-    <svg viewBox="0 0 160 118" className="facility">
-      <path fill="#05182a" d="M7 78L78 50L153 78V91L87 118L7 94Z" />
-      <path fill="#617c91" d="M7 78L71 49L153 78L87 108Z" />
-      <path fill="#15283e" d="M15 78L71 55L145 78L87 103Z" />
-      <path fill={color} d="M15 86L87 109V113L15 91ZM95 107L147 85V89L95 111Z" />
-      {[0, 1, 2].map((j) => {
-        const x = [89, 29, 61][j],
-          y = [49, 52, 71][j],
-          h = 22 + ((i * 5 + j * 11) % 7) * 3 + (j === 2 ? 15 : 0)
-        return (
-          <g transform={'translate(' + x + ' ' + y + ')'} key={j}>
-            <path fill="#94a9bc" d={'M0 0l29 9v' + h + 'l-29 -10Z'} />
-            <path fill="#425775" d={'M29 9l22 -9v' + h + 'l-22 9Z'} />
-            <path fill="#ecf4fb" d="M0 0L20 -10L51 0L29 10Z" />
-            <path fill={color} d="M0 3L29 13L51 4V8L29 18L0 8Z" />
-            <path fill="#152d49" d="M4 11L24 18V25L4 19Z" />
-            <path fill="#5defff" d="M5 12L23 18V20L5 15Z" />
-          </g>
-        )
-      })}
-      <path fill="#203951" d="M54 29L70 23L107 33L107 73L83 83L54 73Z" />
-      <path fill="#758fa7" d="M54 30L84 40V81L54 72Z" />
-      <path fill={color} d="M54 30L69 21L107 33L84 43Z" />
-      {i === 7 || i === 0 ? <path stroke="#e4f2ff" strokeWidth="3" d="M59 33V3M67 34V12" /> : null}
-      <Icon
-        x="60"
-        y="4"
-        width="40"
-        height="40"
-        color={color}
-        strokeWidth="2.6"
-        style={{ filter: 'drop-shadow(0 2px 2px #00152b)' }}
-      />
-    </svg>
-  )
-}
+import { Facility } from '../art/Facility'
 export function useTick() {
   const { change } = useGame()
   useEffect(() => {

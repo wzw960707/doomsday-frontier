@@ -9,14 +9,13 @@ import {
   Check,
   ShieldCheck,
   Wrench,
-  Flame,
   ChevronRight,
 } from 'lucide-react'
 import { useGame, Price, PageBox, Tabs, Modal } from './context'
 import { portrait } from '../art/operator'
 import { GearArt, SkillArt } from '../art/Icons'
 import { heroes } from '../content/units'
-import { grades, gradeColors, skills, schools } from '../content/skills'
+import { grades, gradeColors, skills, schools, colors } from '../content/skills'
 import {
   type Gear,
   affixes,
@@ -63,7 +62,7 @@ export function Heroes() {
       return ally ? (q.ally < 0 ? '已撤下支援' : '已编入支援位') : '已设为出战干员'
     })
   return (
-    <PageBox title="干员档案" sub="OPERATORS">
+    <PageBox cls="tactical operators" title="干员档案" sub="OPERATORS">
       <div className="operatorRow big">
         {heroes.map((x) => (
           <button key={x.id} className={i === x.id ? 'picked' : ''} onClick={() => set(x.id)}>
@@ -73,8 +72,12 @@ export function Heroes() {
           </button>
         ))}
       </div>
-      <div className="split">
+      <div
+        className="split"
+        style={{ '--tone': colors[h.school], '--grade': gradeColors[h.grade] } as React.CSSProperties}
+      >
         <div className="panel roster">
+          <em className="serial">OP / {String(i + 1).padStart(2, '0')}</em>
           <div className="standCrop">
             <img key={i} className="stand" src={portrait(i)} alt={h.name} />
           </div>
@@ -92,20 +95,31 @@ export function Heroes() {
           <div className="panel">
             <div className="row between">
               <h2>{h.active}</h2>
-              <small>{schools[h.school]}专精</small>
+              <small className="schoolTag">{schools[h.school]}专精</small>
             </div>
             <p>{h.passive}</p>
-            <div className="three">
-              <b>攻击 {s.attack.toFixed(1)}</b>
-              <b>耐久 {s.hp}</b>
-              <b>暴击 {Math.round(s.crit * 100)}%</b>
+            <div className="three statPlates">
+              <b>
+                攻击 <em>{s.attack.toFixed(1)}</em>
+              </b>
+              <b>
+                耐久 <em>{s.hp}</em>
+              </b>
+              <b>
+                暴击 <em>{Math.round(s.crit * 100)}%</em>
+              </b>
             </div>
           </div>
           {lv ? (
             <>
               <div className="panel stack">
                 <div className="row between">
-                  <h3>战斗等级　{lv} / 60</h3>
+                  <div className="grow">
+                    <h3>战斗等级　{lv} / 60</h3>
+                    <div className="trainingTrack">
+                      <i style={{ width: (lv / 60) * 100 + '%' }} />
+                    </div>
+                  </div>
                   <button
                     className="primary"
                     disabled={lv >= 60}
@@ -115,9 +129,16 @@ export function Heroes() {
                   </button>
                 </div>
                 <div className="row between">
-                  <h3>
-                    {talents[i]}　{tal} / 5
-                  </h3>
+                  <div className="grow">
+                    <h3>
+                      {talents[i]}　{tal} / 5
+                    </h3>
+                    <div className="talentTrack">
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <i key={n} className={n <= tal ? 'active' : ''} />
+                      ))}
+                    </div>
+                  </div>
                   <button
                     className="secondary"
                     disabled={tal >= 5}
@@ -157,12 +178,18 @@ export function Heroes() {
     </PageBox>
   )
 }
-function Item({ g, onClick, selected = false }: { g: Gear; onClick: () => void; selected?: boolean }) {
+function Item({ g, onClick, slot = false }: { g: Gear; onClick: () => void; slot?: boolean }) {
   const { p } = useGame()
   return (
-    <button onClick={onClick} className={'item ' + (selected ? 'picked' : '')}>
+    <button
+      onClick={onClick}
+      className="item"
+      style={{ '--grade': gradeColors[g.quality] } as React.CSSProperties}
+      aria-label={grades[g.quality] + ' ' + gearName(g.id) + ' +' + g.level}
+    >
+      {slot && <em>{slots[g.id % 6]}</em>}
       <GearArt id={g.id} quality={g.quality} />
-      <span>+{g.level}</span>
+      <span className="levelTag">+{g.level}</span>
       {p.wear.includes(g.uid) ? <Check /> : g.lock ? <Lock /> : null}
       <small>{sets[suit(g)].pieces[g.id % 6]}</small>
     </button>
@@ -201,7 +228,7 @@ function GearDetail({ uid, close }: { uid: number; close: () => void }) {
           modify,
         )
   return (
-    <Modal title={gearName(g.id)} close={close}>
+    <Modal cls="gearDetail" title={gearName(g.id)} close={close}>
       <div className="row">
         <GearArt id={g.id} quality={g.quality} />
         <div className="grow">
@@ -317,22 +344,26 @@ export function Bag() {
     list = p.gear.filter((x) => !tab || x.id % 6 === tab - 1).sort((a, b) => score(b) - score(a))
   const junk = (g: Gear) => spare(p, g) && g.quality <= 1 && !g.refine && !g.star && !g.level
   return (
-    <PageBox title="装备仓库" sub="ARSENAL">
+    <PageBox cls="tactical arsenal" title="装备仓库" sub="ARSENAL">
       <div className="panel gearPanel">
         <div className="row between">
-          <h2>当前穿戴</h2>
+          <h2>
+            当前穿戴 <em className="serial">EQUIPPED</em>
+          </h2>
           <button className="link" onClick={() => go('codex', 3)}>
             套装收藏　{p.book.length}/60 <ChevronRight />
           </button>
         </div>
         <div className="wear">
           {equipped(p).map((g) => (
-            <Item key={g.uid} g={g} onClick={() => open(g.uid)} />
+            <Item slot key={g.uid} g={g} onClick={() => open(g.uid)} />
           ))}
         </div>
       </div>
       <div className="row between bagTools">
-        <h2>背包 · {p.gear.length}</h2>
+        <h2>
+          背包 <em>{p.gear.length}</em>
+        </h2>
         <button
           className="secondary"
           onClick={() =>
@@ -364,7 +395,12 @@ export function Bag() {
 export function Tech() {
   const { p, change, go } = useGame()
   return (
-    <PageBox title="异能科研" sub="RESEARCH" resources={['data', 'metal', 'gold']}>
+    <PageBox
+      cls="tactical research"
+      title="异能科研"
+      sub="RESEARCH"
+      resources={['data', 'metal', 'gold']}
+    >
       <div className="row between">
         <h2>实验室 Lv.{p.buildings[2].lv}</h2>
         <button onClick={() => go('base', 2)} className="secondary">
@@ -373,9 +409,14 @@ export function Tech() {
       </div>
       <div className="cards">
         {schools.map((name, i) => (
-          <section className="panel stack" key={name}>
+          <section
+            className="panel stack"
+            key={name}
+            style={{ '--tone': colors[i] } as React.CSSProperties}
+          >
             <div className="row">
               <SkillArt id={i * 6 + 5} />
+              <em className="serial">LAB / 0{i + 1}</em>
               <div>
                 <h2>{name}科技</h2>
                 <p>
@@ -383,17 +424,23 @@ export function Tech() {
                 </p>
               </div>
             </div>
-            <div className="gearRow">
+            <div className="researchSkills">
               {skills.slice(i * 6, i * 6 + 6).map((s) => (
-                <SkillArt key={s.id} id={s.id} />
+                <div key={s.id}>
+                  <SkillArt id={s.id} />
+                  <small>{s.name}</small>
+                </div>
               ))}
             </div>
             <button className="primary" onClick={() => change((q) => research(q, i), 11)}>
-              <Flame /> 研究 <Price r={{ data: B.techCost(p.tech[i]) }} />
+              研究 <Price r={{ data: B.techCost(p.tech[i]) }} />
             </button>
           </section>
         ))}
       </div>
+      <button className="line" onClick={() => go('codex', 0)}>
+        异能图鉴 <ChevronRight />
+      </button>
       <button className="line" onClick={() => go('codex', 7)}>
         <ShieldCheck /> 战术流派手册 <ChevronRight />
       </button>

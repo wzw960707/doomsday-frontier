@@ -57,7 +57,18 @@ async function check(page: Page, name: string, shot = false) {
     return issues
   })
   if (problems.length) errors.push(name + ': ' + problems.slice(0, 6).join(','))
-  if (shot) await page.screenshot({ path: output + name + '.png' })
+  if (shot) {
+    await page.screenshot({ path: output + name + '.png', animations: 'disabled' })
+    // Also capture the tall tablet layout while preserving the original 768×1024 flow.
+    if (name.startsWith('768-') && /-(fight|draft|skills|bag|heroes|codex|tech)$/.test(name)) {
+      await page.setViewportSize({ width: 768, height: 1280 })
+      await page.screenshot({
+        path: output + name.replace('768-', '768x1280-') + '.png',
+        animations: 'disabled',
+      })
+      await page.setViewportSize({ width: 768, height: 1024 })
+    }
+  }
 }
 async function layouts(width: number, height: number) {
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: width < 900 })
@@ -81,15 +92,21 @@ async function layouts(width: number, height: number) {
   await check(page, width + '-prep', true)
   await hit('.prepInfo .deploy')
   await page.waitForSelector('.arena canvas')
+  await page.waitForFunction(
+    () => !!document.querySelector('.battleStat span')?.textContent?.includes('第 1 '),
+  )
   await check(page, width + '-fight', true)
   if (await page.locator('.veil').count()) await hit('.overlayPause')
   else await hit('.battleStat button')
-  await check(page, width + '-pause')
+  await check(page, width + '-pause', true)
   await page.reload()
   await page.getByRole('button', { name: '继续战斗' }).waitFor()
   await hit('.battleModal .primary')
   await page.keyboard.press('Space')
   await page.waitForSelector('.draft', { timeout: 15000 })
+  assert.equal(await page.locator('.draft .pickBody .skillArt svg').count(), 3)
+  assert.equal(await page.locator('.draft .evoStrip').count(), 3)
+  assert.equal(await page.locator('.draft .skillArt svg.lucide').count(), 0)
   await check(page, width + '-draft', true)
   await hit('.lock')
   await hit('.battleModal .secondary')
@@ -98,6 +115,8 @@ async function layouts(width: number, height: number) {
   // A burst of kills can lead directly to the next choice.
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: '撤离战场' }).waitFor()
+  await page.locator('.pausedSkills .skillArt').first().waitFor()
+  await check(page, width + '-skills', true)
   await hit('.battleModal .secondary')
   await hit('.battleModal .secondary')
   await page.waitForSelector('.report')
@@ -107,7 +126,7 @@ async function layouts(width: number, height: number) {
   const base = async () => hit('.pageHead>button:last-child')
   for (const [i, id] of ['base', 'heroes', 'map', 'bag', 'tech', 'trials'].entries()) {
     await hit('.dock button:nth-child(' + (i + 1) + ')')
-    await check(page, width + '-' + id, width === 375 || width === 1366)
+    await check(page, width + '-' + id, [375, 1366, 768, 1280].includes(width))
     if (i === 0) {
       await hit('.baseMap button')
       await check(page, width + '-build')
@@ -121,7 +140,7 @@ async function layouts(width: number, height: number) {
     }
     if (i === 3) {
       await hit('.inventory button')
-      await check(page, width + '-forge')
+      await check(page, width + '-forge', true)
       await hit('dialog .primary')
       await hit('dialog header button')
     }
@@ -137,9 +156,14 @@ async function layouts(width: number, height: number) {
   for (const i of [1, 2, 3, 4]) {
     await hit('.quick button:nth-child(' + i + ')')
     await check(page, width + '-quick' + i)
+    if (i === 4) {
+      assert.equal(await page.locator('.skillEntry').count(), 36)
+      await check(page, width + '-codex', true)
+    }
     for (let j = 0; j < (await page.locator('.tabs button').count()); j++) {
       await page.locator('.tabs button').nth(j).click()
-      await check(page, width + '-quick' + i + '-' + j)
+      await check(page, width + '-quick' + i + '-' + j, i === 4 && j >= 1 && j <= 3)
+      if (i === 4 && j === 3) assert.equal(await page.locator('.codex .gearArt svg').count(), 60)
     }
     await base()
   }

@@ -41,6 +41,9 @@ export function draft(a: Arena, refresh = false) {
     a.sound(10)
   } else a.heal(25)
 }
+export function evolutionPreview(a: Arena, pick: number) {
+  return skills.filter((s) => !a.evo.includes(s.id) && evolved(a, s.id, pick))
+}
 export function upgrade(a: Arena, id: number) {
   if (a.choice !== 'draft' || (id !== -1 && !a.options.includes(id))) return
   a.choice = ''
