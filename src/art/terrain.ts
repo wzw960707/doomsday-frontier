@@ -17,6 +17,16 @@ function wash(c: Brush, color: Pigment, x: number, y: number, w: number, h: numb
   c.fillStyle = color
   c.fillRect(x, y, w, h)
 }
+function softSpeck(c: Brush, color: string, x: number, y: number, radius: number) {
+  const g = c.createRadialGradient(x, y, 0, x, y, Math.max(1, radius * 3))
+  g.addColorStop(0, color)
+  g.addColorStop(0.38, color.slice(0, 7) + '66')
+  g.addColorStop(1, color.slice(0, 7) + '00')
+  c.fillStyle = g
+  c.beginPath()
+  c.arc(x, y, Math.max(0.35, radius), 0, Math.PI * 2)
+  c.fill()
+}
 // Deterministic multiscale aggregate. Build a tile in CPU memory once instead
 // of reading back a whole GPU canvas, and vary the stretch for brushed steel.
 function grain(c: Brush, r: Random, lab: boolean) {
@@ -260,7 +270,7 @@ function highway(c: Brush, r: Random, w: number) {
     const col = i % 3 ? light : sun
     wash(c, tint(c, -0.7, 0, 0.5, 0, col + '00', col + '44', col + '00'), -1, -1, 2, 2)
     for (let k = 0; k < 18; k++)
-      rect(c, k % 3 ? '#0a1b28a1' : col + '73', r() * 1.7 - 1, r() * 2 - 1, 0.04 + r() * 0.5, 0.04)
+      softSpeck(c, k % 3 ? '#0a1b28a1' : col + '73', r() * 1.7 - 1, r() * 2 - 1, 0.18 + r() * 0.22)
     c.restore()
   }
   for (let i = 0; i < 27; i++) {
@@ -271,7 +281,7 @@ function highway(c: Brush, r: Random, w: number) {
     const x = r() * 600,
       y = 155 + r() * 554,
       size = (y / 720 + 0.45) * r()
-    rect(c, i % 3 ? '#01091455' : '#c0d6df47', x, y, size * (lab ? 6 : 2.4), 0.4 + size * 0.55)
+    softSpeck(c, i % 3 ? '#01091455' : '#c0d6df47', x, y, Math.max(0.3, size * (lab ? 2.4 : 1.3)))
   }
   wash(c, tint(c, 0, 141, 0, 335, sun + '50', mid + '18', low + '00'), 0, 141, 600, 194)
 }
@@ -366,7 +376,7 @@ function labSide(c: Brush, r: Random, light: string) {
       'M13 104C35 78 4 54 21 35Q23 14 37 30C42 48 25 39 39 65Q16 56 27 84L31 97 23 82Z',
       '#041520ba',
     )
-    for (let k = 0; k < 22; k++) rect(c, '#cbffed9c', 4 + r() * 43, 12 + r() * 87, 1.4, 1.6)
+    for (let k = 0; k < 22; k++) softSpeck(c, '#cbffed9c', 4 + r() * 43, 12 + r() * 87, 0.7)
     path(c, 'M7 14V93M11 14V56M45 24V78', null, '#cafff593', 1.5)
     for (const k of [2, 97]) {
       wash(c, tint(c, 0, k, 0, k + 15, '#647983', '#081621', '#274248', '#05111e'), -5, k, 64, 15)

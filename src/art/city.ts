@@ -86,15 +86,14 @@ export function sky(c: C, seed = 2097) {
   for (let i = 0; i < 12; i++) {
     c.lineWidth = [3, 6, 23, 1, 3, 2, 8, 2, 1, 2, 7, 2][i]
     c.strokeStyle = ['#edffff99', '#68fffd8e', '#5af0ff44', '#ffffff9a'][i % 4]
-    c.setLineDash(i % 3 ? [80 + rand() * 210, 6 + rand() * 90, 7, 9] : [])
     c.beginPath()
-    c.arc(0, 0, 245 + i * 6, 0, Math.PI * 2)
+    c.ellipse(0, 0, 245 + i * 6, 193 + i * 5, (i - 5) * 0.012, 0.06 + i * 0.08, Math.PI * 1.97)
     c.stroke()
   }
   for (let i = 0; i < 82; i++) {
     c.rotate(0.079)
     if (rand() < 0.18) continue
-    poly(c, i % 5 ? '#2d7cb5ad' : '#beffffdd', -9, 270, 6, 266, 13, 271, 4, 278, -5, 277)
+    stroke(c, i % 5 ? '#2d7cb5ad' : '#beffffdd', 1.4, -9, 270, 5, 267, 14, 270)
   }
   c.restore()
   glow(c, 1380, 298, 365, '#8fffff77')
